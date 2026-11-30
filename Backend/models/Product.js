@@ -84,6 +84,23 @@ const ProductSchema = new mongoose.Schema({
     type: Number,
     default: 4.2
   },
+  purchase_price: {
+    type: Number,
+    default: 0
+  },
+  hsn_code: {
+    type: String,
+    default: "6204"
+  },
+  origin_city: {
+    type: String,
+    default: ""
+  },
+  agencyId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Agency',
+    default: null
+  },
   date: {
     type: Date,
     default: Date.now,

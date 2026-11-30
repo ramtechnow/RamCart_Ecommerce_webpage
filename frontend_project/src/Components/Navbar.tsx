@@ -324,10 +324,10 @@ export const Navbar: React.FC = () => {
                       <div className="dropdown-avatar-large">{getUserInitial()}</div>
                       <div>
                         <p className="dropdown-user-name">{user.name || "User"}</p>
-                        <p className="dropdown-user-email">{user.email}</p>
-                        {user.role === 'vendor' && (
-                          <span style={{ display: 'inline-block', marginTop: '4px', fontSize: '10px', fontWeight: '800', background: 'rgba(255, 137, 6, 0.15)', color: '#ff8906', padding: '2px 6px', borderRadius: '4px' }}>
-                            VENDOR: {user.vendorName || user.name}
+                        <p className="dropdown-user-email">{user.email || user.username}</p>
+                        {user.role !== 'customer' && (
+                          <span style={{ display: 'inline-block', marginTop: '4px', fontSize: '10px', fontWeight: '800', background: 'rgba(255, 137, 6, 0.15)', color: '#ff8906', padding: '2px 6px', borderRadius: '4px', textTransform: 'uppercase' }}>
+                            {user.role.replace('_', ' ')}
                           </span>
                         )}
                       </div>
@@ -343,22 +343,22 @@ export const Navbar: React.FC = () => {
                         <Package size={15} /> My Orders
                       </button>
                     </Link>
-                    {(user.role === "vendor" || user.role === "admin") && (
+                    {(user.role === "admin" || user.role === "sales_manager") && (
                       <>
                         <div className="dropdown-divider" />
                         <Link to="/admin?tab=add" onClick={() => setUserDropdownOpen(false)}>
                           <button className="dropdown-item vendor" role="menuitem" style={{ color: "#ff8906", fontWeight: "700" }}>
-                            <PlusCircle size={15} /> Add Product {user.role === "vendor" ? "(Vendor)" : ""}
+                            <PlusCircle size={15} /> Add Product
                           </button>
                         </Link>
                       </>
                     )}
-                    {user.role === "admin" && (
+                    {user.role !== "customer" && (
                       <>
                         <div className="dropdown-divider" />
                         <Link to="/admin" onClick={() => setUserDropdownOpen(false)}>
                           <button className="dropdown-item admin" role="menuitem">
-                            <ShieldCheck size={15} /> Admin Panel
+                            <ShieldCheck size={15} /> {user.role === "admin" ? "Admin Panel" : "Staff Console"}
                           </button>
                         </Link>
                       </>
@@ -517,16 +517,16 @@ export const Navbar: React.FC = () => {
                       <span className="mob-drawer-link-icon"><Package size={17} /></span>
                       Orders
                     </Link>
-                    {(user.role === "vendor" || user.role === "admin") && (
+                    {(user.role === "admin" || user.role === "sales_manager") && (
                       <Link to="/admin?tab=add" className="mob-drawer-link" onClick={() => setMobileMenuOpen(false)} style={{ color: "#ff8906", fontWeight: "700" }}>
                         <span className="mob-drawer-link-icon"><PlusCircle size={17} /></span>
-                        Add Product {user.role === "vendor" ? "(Vendor)" : ""}
+                        Add Product
                       </Link>
                     )}
-                    {user.role === "admin" && (
+                    {user.role !== "customer" && (
                       <Link to="/admin" className="mob-drawer-link mob-drawer-link--admin" onClick={() => setMobileMenuOpen(false)}>
                         <span className="mob-drawer-link-icon"><ShieldCheck size={17} /></span>
-                        Admin Panel
+                        {user.role === "admin" ? "Admin Panel" : "Staff Console"}
                       </Link>
                     )}
                   </>

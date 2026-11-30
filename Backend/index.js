@@ -28,6 +28,28 @@ const Coupon = require('./models/Coupon');
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
 app.set('trust proxy', 1);
+
+// Lightweight cookie parser for HttpOnly JWT cookies (no extra dependency)
+app.use((req, res, next) => {
+  req.cookies = {};
+  const cookieHeader = req.headers.cookie;
+  if (cookieHeader) {
+    cookieHeader.split(';').forEach((part) => {
+      const idx = part.indexOf('=');
+      if (idx > 0) {
+        const key = part.slice(0, idx).trim();
+        const val = part.slice(idx + 1).trim();
+        try {
+          req.cookies[key] = decodeURIComponent(val);
+        } catch {
+          req.cookies[key] = val;
+        }
+      }
+    });
+  }
+  next();
+});
+
 app.use(cors({
   origin(origin, callback) {
     // Server-to-server calls and configured browser origins are allowed.
@@ -52,8 +74,9 @@ app.use(cors({
     }
     return callback(new Error('Origin not allowed by CORS'));
   },
-  methods: ['GET', 'POST', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'auth-token']
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'auth-token', 'Authorization']
 }));
 
 // Database connection with mongodb //
@@ -215,6 +238,8 @@ const seasonalRoutes = require('./routes/seasonalRoutes');
 const categoryRoutes = require('./routes/categoryRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
 const youpiRoutes = require('./routes/youpiRoutes');
+const staffRoutes = require('./routes/staffRoutes');
+const agencyPurchaseRoutes = require('./routes/agencyPurchaseRoutes');
 
 // API CREATION
 app.get("/", (req, res) => {
@@ -275,6 +300,8 @@ app.use(seasonalRoutes);
 app.use(categoryRoutes);
 app.use(paymentRoutes);
 app.use(youpiRoutes);
+app.use(staffRoutes);
+app.use(agencyPurchaseRoutes);
 
 app.use((error, req, res, next) => {
   if (error instanceof multer.MulterError) {

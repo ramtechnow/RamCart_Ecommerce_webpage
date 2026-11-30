@@ -1,3 +1,4 @@
+import { getMemoryToken } from "../../../Utils/tokenCache";
 import { BACKEND_URL } from "../../../config";
 
 export interface YoupiConfig {
@@ -51,9 +52,10 @@ export const initiateYoupiPayment = async (payload: {
   address: any;
   couponCode?: string | null;
 }): Promise<YoupiInitiateResponse> => {
-  const token = localStorage.getItem("auth-token");
+  const token = getMemoryToken();
   const res = await fetch(`${BACKEND_URL}/api/youpi/initiate`, {
-    method: "POST",
+        credentials: "include",
+        method: "POST",
     headers: {
       "Content-Type": "application/json",
       "auth-token": token || ""
@@ -78,9 +80,10 @@ export const submitYoupiUtr = async (payload: {
   amount?: number;
   couponCode?: string | null;
 }): Promise<YoupiSubmitUtrResponse> => {
-  const token = localStorage.getItem("auth-token");
+  const token = getMemoryToken();
   const res = await fetch(`${BACKEND_URL}/api/youpi/submit-utr`, {
-    method: "POST",
+        credentials: "include",
+        method: "POST",
     headers: {
       "Content-Type": "application/json",
       "auth-token": token || ""
@@ -97,9 +100,10 @@ export const submitYoupiUtr = async (payload: {
 
 // ── 4. Poll Payment Status ───────────────────────────────────────────────────
 export const pollYoupiStatus = async (orderId: string): Promise<any> => {
-  const token = localStorage.getItem("auth-token");
+  const token = getMemoryToken();
   const res = await fetch(`${BACKEND_URL}/api/youpi/status/${orderId}`, {
-    headers: {
+        credentials: "include",
+        headers: {
       "auth-token": token || ""
     }
   });
@@ -108,9 +112,10 @@ export const pollYoupiStatus = async (orderId: string): Promise<any> => {
 
 // ── 5. Admin Verification ────────────────────────────────────────────────────
 export const adminVerifyYoupiOrder = async (orderId: string): Promise<any> => {
-  const token = localStorage.getItem("auth-token");
+  const token = getMemoryToken();
   const res = await fetch(`${BACKEND_URL}/api/youpi/admin/verify`, {
-    method: "POST",
+        credentials: "include",
+        method: "POST",
     headers: {
       "Content-Type": "application/json",
       "auth-token": token || ""
@@ -131,9 +136,10 @@ export const adminRefundYoupiOrder = async (
   refundReason?: string,
   customerVpa?: string
 ): Promise<any> => {
-  const token = localStorage.getItem("auth-token");
+  const token = getMemoryToken();
   const res = await fetch(`${BACKEND_URL}/api/youpi/admin/refund`, {
-    method: "POST",
+        credentials: "include",
+        method: "POST",
     headers: {
       "Content-Type": "application/json",
       "auth-token": token || ""

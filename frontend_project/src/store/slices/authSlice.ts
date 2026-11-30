@@ -1,12 +1,26 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
+export type StaffRole = "admin" | "sales_manager" | "purchase_entry" | "hr" | "reception";
+export type UserRole = StaffRole | "customer";
+
+export const STAFF_ROLES: StaffRole[] = [
+  "admin",
+  "sales_manager",
+  "purchase_entry",
+  "hr",
+  "reception",
+];
+
 export interface UserState {
   uid: string;
   email: string | null;
   name: string | null;
-  role: "admin" | "customer" | "vendor";
-  vendorName?: string;
-  vendorAddress?: string;
+  username?: string;
+  staffId?: string;
+  department?: string;
+  mustChangePassword?: boolean;
+  isStaff?: boolean;
+  role: UserRole;
   emailVerified: boolean;
 }
 
@@ -19,7 +33,7 @@ interface AuthState {
 const initialState: AuthState = {
   user: null,
   loading: true,
-  error: null
+  error: null,
 };
 
 export const authSlice = createSlice({
@@ -42,8 +56,8 @@ export const authSlice = createSlice({
       state.user = null;
       state.loading = false;
       state.error = null;
-    }
-  }
+    },
+  },
 });
 
 export const { setUser, setAuthLoading, setAuthError, clearAuth } = authSlice.actions;

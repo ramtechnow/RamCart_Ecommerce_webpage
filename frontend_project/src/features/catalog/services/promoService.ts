@@ -1,3 +1,4 @@
+import { getMemoryToken } from "../../../Utils/tokenCache";
 import { BACKEND_URL } from "../../../config";
 import { SeasonalPromo } from "../types/promoTypes";
 
@@ -7,7 +8,9 @@ export const fetchActivePromo = async (): Promise<SeasonalPromo> => {
   const timeoutId = setTimeout(() => controller.abort(), 6000); // 6 seconds timeout
 
   try {
-    const res = await fetch(`${BACKEND_URL}/api/seasonal/active`, { signal: controller.signal });
+    const res = await fetch(`${BACKEND_URL}/api/seasonal/active`, {
+        credentials: "include",
+        signal: controller.signal });
     clearTimeout(timeoutId);
     if (!res.ok) {
       throw new Error("Failed to fetch seasonal promo settings");
@@ -30,11 +33,12 @@ export const fetchActivePromo = async (): Promise<SeasonalPromo> => {
 
 // Save seasonal promo configurations to backend (Admin only)
 export const savePromo = async (promoData: SeasonalPromo): Promise<boolean> => {
-  const token = localStorage.getItem("auth-token");
+  const token = getMemoryToken();
   if (!token) throw new Error("Unauthenticated administrative action");
 
   const res = await fetch(`${BACKEND_URL}/admin/seasonal/save`, {
-    method: "POST",
+        credentials: "include",
+        method: "POST",
     headers: {
       "auth-token": token,
       "Content-Type": "application/json"

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>RamCart — Complete Admin &amp; Operations Guide</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; color: #111827; max-width: 900px; margin: 36px auto; padding: 0 24px; line-height: 1.6; }
+    h1 { font-size: 26px; border-bottom: 3px solid #111827; padding-bottom: 10px; }
+    h2 { font-size: 18px; margin-top: 28px; color: #1f2937; border-left: 4px solid #e11d48; padding-left: 10px; }
+    h3 { font-size: 15px; margin-top: 18px; color: #374151; }
+    table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px; }
+    th, td { border: 1px solid #d1d5db; padding: 8px 10px; text-align: left; }
+    th { background: #f3f4f6; font-weight: 700; }
+    code { background: #f3f4f6; padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+    .box { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px 18px; margin: 14px 0; }
+    .meta { font-size: 13px; color: #4b5563; margin-bottom: 20px; }
+    @media print { body { margin: 0; } .no-print { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="no-print" style="text-align:right;margin-bottom:12px;">
+    <button onclick="window.print()" style="padding:8px 16px;background:#111827;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:700;">Print / Save as PDF</button>
+  </div>
+  <h1>RamCart — Complete Admin &amp; Operations Guide</h1>
+  <div class="meta">
+    <strong>Admin URL:</strong> https://ecommerce-website-dfd55.web.app/admin &nbsp;|&nbsp;
+    <strong>Staff Login:</strong> https://ecommerce-website-dfd55.web.app/staff-login &nbsp;|&nbsp;
+    <strong>Database:</strong> MongoDB &nbsp;|&nbsp;
+    <strong>GST:</strong> 5% Inclusive
+  </div>
+
+  <h2>1. Security Upgrade: HttpOnly Cookie + In-Memory JWT Cache</h2>
+  <div class="box">
+    <ul>
+      <li><strong>No LocalStorage Token Exposure:</strong> JWT tokens are no longer stored in <code>localStorage</code>. Inspecting Browser DevTools (<code>F12 → Application → Local Storage</code>) will not expose tokens or user IDs.</li>
+      <li><strong>HttpOnly Cookie (<code>ramcart_token</code>):</strong> Backend sets an <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite=None</code> cookie on login and clears it on <code>/auth/logout</code>.</li>
+      <li><strong>In-Memory RAM Cache:</strong> Frontend holds an ephemeral in-memory token only in JS closure memory; page reloads restore Staff sessions seamlessly via <code>GET /api/staff/me</code>.</li>
+      <li><strong>Vendor Login Removed:</strong> External vendor login/dashboard has been removed. Suppliers are now managed internally as <strong>Agencies</strong>.</li>
+    </ul>
+  </div>
+
+  <h2>2. 5-Role Staff System (RBAC)</h2>
+  <table>
+    <thead>
+      <tr><th>Role</th><th>Staff ID Prefix</th><th>Allowed Tabs</th><th>Main Responsibility</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Super Admin</strong></td><td><code>RAM-SA-001</code></td><td>All 15 Tabs</td><td>Full control, staff accounts, refunds, profit, settings</td></tr>
+      <tr><td><strong>Sales Manager</strong></td><td><code>RAM-SM-001</code></td><td>Dashboard, Orders &amp; Print, Catalog, Add Product, Stock In (view), Agency Return, Agencies, Profit &amp; GST, Customers, CRM, Coupons, Banners, Categories, Seasonal</td><td>Merchandising, reorder emails to agencies, slow-mover returns, promotions</td></tr>
+      <tr><td><strong>Purchase Entry</strong></td><td><code>RAM-PE-001</code></td><td>Stock In (LR/PE), Agency Return, Agencies</td><td>LR Receipt, Purchase Bill entry, stock updates, price stickers, agency returns</td></tr>
+      <tr><td><strong>HR Manager</strong></td><td><code>RAM-HR-001</code></td><td>Staff &amp; HR</td><td>Create staff logins, daily attendance, monthly payroll calculation</td></tr>
+      <tr><td><strong>Reception</strong></td><td><code>RAM-RC-001</code></td><td>Orders &amp; Print, Customers List</td><td>Customer support, order status, cancellations, Delivery Tag printing</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3. Maintaining Employees, Customers &amp; Agencies</h2>
+  <h3>A. Employees (Staff &amp; HR Tab)</h3>
+  <ol>
+    <li>Open <strong>Staff &amp; HR → Accounts → Create Staff Login</strong>.</li>
+    <li>Enter Full Name, Username (e.g. <code>purchase_ravi</code>), Password, Role, Phone, and Monthly Salary.</li>
+    <li>Staff logs in at <code>/staff-login</code> using Username + Password.</li>
+    <li><strong>Attendance &amp; Payroll:</strong> Mark daily attendance in <strong>Attendance</strong>; view auto-calculated payable salary in <strong>Payroll</strong> (<code>Base Salary / Days × (Present + 0.5 × Half Day)</code>).</li>
+  </ol>
+
+  <h3>B. Customers (Customers List &amp; CRM Tabs)</h3>
+  <p>Customers log in at <code>/login</code> (Email, Google, or Phone OTP). Use <strong>Customers List</strong> to inspect customer carts/orders and <strong>CRM &amp; Marketing</strong> for email campaigns. Never assign internal roles to customer accounts; use <strong>Staff &amp; HR</strong> instead.</p>
+
+  <h3>C. Agencies / Suppliers (Agencies Tab)</h3>
+  <p>Enroll Surat, Kanchipuram, Tirupur, and other suppliers in <strong>Agencies</strong> with City, Phone, Email, Categories, and GSTIN. Sales Managers can click <strong>Draft Reorder Email</strong> to email suppliers directly (CC'd to Super Admin).</p>
+
+  <h2>4. SS Retail Workflows: Stock In, Printing &amp; Agency Return</h2>
+  <ul>
+    <li><strong>LR Receipt &amp; Purchase Entry (<code>Stock In</code>):</strong> Enter LR Number, Transport Company, Packages, Agency, Invoice #, and received items with Purchase Price. Stock &amp; product purchase prices update automatically (preserving all 5 images &amp; sizes).</li>
+    <li><strong>Price Stickers (5cm × 8cm):</strong> Print from <strong>Stock In</strong> or <strong>Orders &amp; Print</strong>. Choose <em>With Discount</em> (MRP strikethrough + Offer Price + % OFF) or <em>Without Discount</em>. Includes RamCart logo, 5% GST notice, GSTIN, and Agency name.</li>
+    <li><strong>Delivery Tags (A5):</strong> Print from <strong>Orders &amp; Print</strong>. Includes RamCart logo, Order #, Order QR Code, Ship-To address, itemized list, Payment Mode (<code>UPI PAID</code> / <code>COD ₹Amount</code>), and GSTIN.</li>
+    <li><strong>Agency Return (<code>Agency Return</code>):</strong> Select an Agency to view unsold stock, enter return quantities, confirm to deduct stock automatically, and print the official <strong>Return Note (<code>RN-YYYY-XXXX</code>)</strong>.</li>
+  </ul>
+
+  <h2>5. Profit &amp; 5% Inclusive GST Analytics (<code>Profit &amp; GST</code> Tab)</h2>
+  <p>Tracks Net Revenue, COGS (from Purchase Price), Transport Cost, Net Profit, Gross Margin %, 5% Inclusive GST breakup (<code>Base = Net Revenue / 1.05</code>), Category-wise performance, and Slow Movers for Agency Return.</p>
+</body>
+</html>

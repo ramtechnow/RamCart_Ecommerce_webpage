@@ -1,3 +1,4 @@
+import { getMemoryToken } from "../../../Utils/tokenCache";
 import { BACKEND_URL } from "../../../config";
 import { Order, OrderItem, AddressValues } from "../types/orderTypes";
 
@@ -10,9 +11,10 @@ export const validateCoupon = async (code: string, cartTotal: number): Promise<{
   error?: string;
 }> => {
   try {
-    const token = localStorage.getItem("auth-token");
+    const token = getMemoryToken();
     const res = await fetch(`${BACKEND_URL}/applycoupon`, {
-      method: "POST",
+        credentials: "include",
+        method: "POST",
       headers: {
         "auth-token": token || "",
         "Content-Type": "application/json"
@@ -46,9 +48,10 @@ export const placeOrderTransaction = async (
   totalAmount: number
 ): Promise<{ success: boolean; orderId?: string; error?: string }> => {
   try {
-    const token = localStorage.getItem("auth-token");
+    const token = getMemoryToken();
     const res = await fetch(`${BACKEND_URL}/placeorder`, {
-      method: "POST",
+        credentials: "include",
+        method: "POST",
       headers: {
         "auth-token": token || "",
         "Content-Type": "application/json"
@@ -76,11 +79,12 @@ export const placeOrderTransaction = async (
 // Retrieve order history for a user
 export const fetchUserOrders = async (_userId: string): Promise<Order[]> => {
   try {
-    const token = localStorage.getItem("auth-token");
+    const token = getMemoryToken();
     if (!token) return [];
 
     const res = await fetch(`${BACKEND_URL}/userorders`, {
-      method: "GET",
+        credentials: "include",
+        method: "GET",
       headers: {
         "auth-token": token,
         "Content-Type": "application/json"
@@ -114,11 +118,12 @@ export const fetchUserOrders = async (_userId: string): Promise<Order[]> => {
 // Fetch unseen order notifications for user
 export const fetchUnseenOrders = async (): Promise<Order[]> => {
   try {
-    const token = localStorage.getItem("auth-token");
+    const token = getMemoryToken();
     if (!token) return [];
 
     const res = await fetch(`${BACKEND_URL}/userorders/unseen`, {
-      method: "GET",
+        credentials: "include",
+        method: "GET",
       headers: {
         "auth-token": token,
         "Content-Type": "application/json"
@@ -150,11 +155,12 @@ export const fetchUnseenOrders = async (): Promise<Order[]> => {
 // Mark order notification as seen
 export const markOrderAsSeen = async (orderId: string): Promise<boolean> => {
   try {
-    const token = localStorage.getItem("auth-token");
+    const token = getMemoryToken();
     if (!token) return false;
 
     const res = await fetch(`${BACKEND_URL}/userorders/mark-seen`, {
-      method: "POST",
+        credentials: "include",
+        method: "POST",
       headers: {
         "auth-token": token,
         "Content-Type": "application/json"
@@ -176,11 +182,12 @@ export const cancelUserOrder = async (
   reason?: string
 ): Promise<{ success: boolean; message?: string; error?: string }> => {
   try {
-    const token = localStorage.getItem("auth-token");
+    const token = getMemoryToken();
     if (!token) return { success: false, error: "Please sign in to cancel this order." };
 
     const res = await fetch(`${BACKEND_URL}/userorders/cancel`, {
-      method: "POST",
+        credentials: "include",
+        method: "POST",
       headers: {
         "auth-token": token,
         "Content-Type": "application/json"

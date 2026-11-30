@@ -1,3 +1,4 @@
+import { getMemoryToken } from "../Utils/tokenCache";
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { User, MapPin, Phone, Mail, Plus, Trash2, ShieldCheck, Loader2 } from "lucide-react";
@@ -60,10 +61,11 @@ export const Profile: React.FC = () => {
 
   const fetchProfileData = async () => {
     try {
-      const token = localStorage.getItem("auth-token");
+      const token = getMemoryToken();
       if (!token) return;
 
       const res = await fetch(`${BACKEND_URL}/user/profile`, {
+        credentials: "include",
         headers: { "auth-token": token }
       });
       if (res.ok) {
@@ -87,10 +89,11 @@ export const Profile: React.FC = () => {
     setUpdating(true);
 
     try {
-      const token = localStorage.getItem("auth-token");
+      const token = getMemoryToken();
       if (!token) return;
 
       const res = await fetch(`${BACKEND_URL}/user/profile/update`, {
+        credentials: "include",
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -119,10 +122,11 @@ export const Profile: React.FC = () => {
     setAddingAddress(true);
 
     try {
-      const token = localStorage.getItem("auth-token");
+      const token = getMemoryToken();
       if (!token) return;
 
       const res = await fetch(`${BACKEND_URL}/user/addresses/add`, {
+        credentials: "include",
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -159,10 +163,11 @@ export const Profile: React.FC = () => {
     if (!window.confirm("Are you sure you want to delete this shipping address?")) return;
 
     try {
-      const token = localStorage.getItem("auth-token");
+      const token = getMemoryToken();
       if (!token) return;
 
       const res = await fetch(`${BACKEND_URL}/user/addresses/delete`, {
+        credentials: "include",
         method: "POST",
         headers: {
           "Content-Type": "application/json",

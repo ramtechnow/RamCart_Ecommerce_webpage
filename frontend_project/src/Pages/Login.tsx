@@ -215,6 +215,14 @@ export const Login: React.FC = () => {
           >
             {isLoginState ? "New to RamCart? Create Account" : "Already have an account? Sign In"}
           </button>
+          <div style={{ marginTop: "10px" }}>
+            <a
+              href="/staff-login"
+              style={{ fontSize: "11px", color: "var(--text-muted)", fontWeight: "600", textDecoration: "underline" }}
+            >
+              Internal Staff Portal Login →
+            </a>
+          </div>
         </div>
       </motion.div>
 

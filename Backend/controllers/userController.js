@@ -4,6 +4,7 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const nodemailer = require('nodemailer');
 const dns = require('dns').promises;
+const { setAuthCookie, clearAuthCookie, STAFF_ROLES } = require('../middleware/auth');
 
 // User Registration / Signup
 exports.signup = async (req, res) => {
@@ -39,7 +40,8 @@ exports.signup = async (req, res) => {
         vendorAddress: user.vendorAddress || ''
       }
     };
-    const token = jwt.sign(data, process.env.JWT_SECRET);
+    const token = jwt.sign(data, process.env.JWT_SECRET, { expiresIn: '7d' });
+    setAuthCookie(res, req, token);
     res.json({ success: true, token });
   } catch (error) {
     console.error("Error in signup:", error);
@@ -80,7 +82,8 @@ exports.login = async (req, res) => {
             vendorAddress: user.vendorAddress || ''
           }
         };
-        const token = jwt.sign(data, process.env.JWT_SECRET);
+        const token = jwt.sign(data, process.env.JWT_SECRET, { expiresIn: '7d' });
+        setAuthCookie(res, req, token);
         return res.json({ success: true, token });
       }
       return res.status(401).json({ success: false, errors: "Invalid email address or password." });
@@ -257,17 +260,16 @@ exports.getAllUsers = async (req, res) => {
 // Admin: Toggle user admin status / role
 exports.updateUserRole = async (req, res) => {
   try {
-    const { email, isAdmin, role, vendorName, vendorAddress } = req.body;
+    const { email, isAdmin, role } = req.body;
     const updateFields = {};
     if (typeof isAdmin !== 'undefined') updateFields.isAdmin = Boolean(isAdmin);
     if (role) {
+      if (!STAFF_ROLES.includes(role) && role !== 'customer') {
+        return res.status(400).json({ success: false, error: "Invalid role specified" });
+      }
       updateFields.role = role;
-      if (role === 'admin') updateFields.isAdmin = true;
-      if (role === 'customer') updateFields.isAdmin = false;
-      if (role === 'vendor') updateFields.isAdmin = false;
+      updateFields.isAdmin = role === 'admin';
     }
-    if (typeof vendorName !== 'undefined') updateFields.vendorName = String(vendorName).trim();
-    if (typeof vendorAddress !== 'undefined') updateFields.vendorAddress = String(vendorAddress).trim();
 
     const updatedUser = await User.findOneAndUpdate(
       { email: { $regex: new RegExp("^" + email + "$", "i") } },
@@ -275,16 +277,14 @@ exports.updateUserRole = async (req, res) => {
       { new: true }
     );
     if (updatedUser) {
-      console.log(`Updated user role for ${email}: role=${updatedUser.role}, vendorName=${updatedUser.vendorName}, isAdmin=${updatedUser.isAdmin}`);
+      console.log(`Updated user role for ${email}: role=${updatedUser.role}, isAdmin=${updatedUser.isAdmin}`);
       res.json({ 
         success: true, 
         user: { 
           name: updatedUser.name, 
           email: updatedUser.email, 
           isAdmin: updatedUser.isAdmin,
-          role: updatedUser.role || (updatedUser.isAdmin ? 'admin' : 'customer'),
-          vendorName: updatedUser.vendorName || '',
-          vendorAddress: updatedUser.vendorAddress || ''
+          role: updatedUser.role || (updatedUser.isAdmin ? 'admin' : 'customer')
         } 
       });
     } else {
@@ -317,32 +317,51 @@ exports.deleteUser = async (req, res) => {
   }
 };
 
-// Admin / Vendor: Verify credentials
+// Admin / Staff: Verify credentials (vendor login removed)
 exports.verifyAdmin = async (req, res) => {
   try {
+    if (req.user && req.user.isStaff) {
+      return res.json({
+        success: true,
+        user: {
+          name: req.user.name,
+          email: req.user.email || '',
+          username: req.user.username,
+          staffId: req.user.staffId,
+          isAdmin: req.user.role === 'admin',
+          role: req.user.role,
+          isStaff: true
+        }
+      });
+    }
+
     const userId = req.user.id || req.user._id;
     const query = userId ? { _id: userId } : { email: req.user.email };
-    const user = await User.findOne(query, { name: 1, email: 1, isAdmin: 1, role: 1, vendorName: 1, vendorAddress: 1 });
+    const user = await User.findOne(query, { name: 1, email: 1, isAdmin: 1, role: 1 });
     const isSuper = user && (user.isAdmin || user.email?.toLowerCase() === "bvhss20@gmail.com");
-    const isVendor = user && user.role === 'vendor';
-    if (!user || (!isSuper && !isVendor)) {
-      return res.status(403).json({ success: false, error: "Access denied. Admin or Vendor privileges required." });
+    const isStaffRole = user && STAFF_ROLES.includes(user.role);
+    if (!user || (!isSuper && !isStaffRole)) {
+      return res.status(403).json({ success: false, error: "Access denied. Staff or Admin privileges required." });
     }
     res.json({
       success: true,
       user: {
         name: user.name,
         email: user.email,
-        isAdmin: user.isAdmin,
-        role: user.role || (user.isAdmin ? 'admin' : 'customer'),
-        vendorName: user.vendorName || '',
-        vendorAddress: user.vendorAddress || ''
+        isAdmin: Boolean(isSuper),
+        role: isSuper ? 'admin' : user.role
       }
     });
   } catch (error) {
     console.error("Error verifying admin status:", error);
     res.status(500).json({ success: false, error: "Internal Server Error" });
   }
+};
+
+// Logout: clear HttpOnly auth cookie
+exports.logout = async (req, res) => {
+  clearAuthCookie(res, req);
+  res.json({ success: true, message: "Logged out securely" });
 };
 
 // Provider-agnostic SMS OTP sender helper
@@ -636,7 +655,8 @@ exports.verifyLoginOtp = async (req, res) => {
         vendorAddress: user.vendorAddress || ''
       }
     };
-    const token = jwt.sign(data, process.env.JWT_SECRET);
+    const token = jwt.sign(data, process.env.JWT_SECRET, { expiresIn: '7d' });
+    setAuthCookie(res, req, token);
     
     res.json({ 
       success: true, 
@@ -646,7 +666,8 @@ exports.verifyLoginOtp = async (req, res) => {
         name: user.name, 
         email: user.email, 
         phone: user.phone, 
-        isAdmin: user.isAdmin 
+        isAdmin: user.isAdmin,
+        role: user.role || (user.isAdmin ? 'admin' : 'customer')
       } 
     });
   } catch (error) {
@@ -801,7 +822,8 @@ exports.firebaseSync = async (req, res) => {
       }
     };
     
-    const token = jwt.sign(data, process.env.JWT_SECRET);
+    const token = jwt.sign(data, process.env.JWT_SECRET, { expiresIn: '7d' });
+    setAuthCookie(res, req, token);
     
     res.json({
       success: true,
@@ -811,10 +833,10 @@ exports.firebaseSync = async (req, res) => {
         name: user.name,
         email: user.email,
         phone: user.phone || "",
-        isAdmin: user.isAdmin,
-        role: user.role || (user.isAdmin ? 'admin' : 'customer'),
-        vendorName: user.vendorName || '',
-        vendorAddress: user.vendorAddress || ''
+        isAdmin: Boolean(user.isAdmin || (user.email || '').toLowerCase() === 'bvhss20@gmail.com'),
+        role: (user.email || '').toLowerCase() === 'bvhss20@gmail.com' || user.isAdmin
+          ? 'admin'
+          : (STAFF_ROLES.includes(user.role) ? user.role : 'customer')
       }
     });
   } catch (error) {

@@ -1,12 +1,14 @@
+import { getMemoryToken } from "../../../Utils/tokenCache";
 import { BACKEND_URL } from "../../../config";
 
 // Fetch user's wishlist from Express backend
 export const fetchUserWishlist = async (_userId: string): Promise<string[]> => {
-  const token = localStorage.getItem("auth-token");
+  const token = getMemoryToken();
   if (!token) return [];
   
   const res = await fetch(`${BACKEND_URL}/getwishlist`, {
-    method: "GET",
+        credentials: "include",
+        method: "GET",
     headers: {
       "auth-token": token,
       "Content-Type": "application/json"
@@ -21,11 +23,12 @@ export const fetchUserWishlist = async (_userId: string): Promise<string[]> => {
 
 // Add item to wishlist in backend
 export const addWishlistItem = async (_userId: string, productId: string): Promise<void> => {
-  const token = localStorage.getItem("auth-token");
+  const token = getMemoryToken();
   if (!token) return;
   
   const res = await fetch(`${BACKEND_URL}/addtowishlist`, {
-    method: "POST",
+        credentials: "include",
+        method: "POST",
     headers: {
       "auth-token": token,
       "Content-Type": "application/json"
@@ -38,11 +41,12 @@ export const addWishlistItem = async (_userId: string, productId: string): Promi
 
 // Remove item from wishlist in backend
 export const deleteWishlistItem = async (_userId: string, productId: string): Promise<void> => {
-  const token = localStorage.getItem("auth-token");
+  const token = getMemoryToken();
   if (!token) return;
   
   const res = await fetch(`${BACKEND_URL}/removefromwishlist`, {
-    method: "POST",
+        credentials: "include",
+        method: "POST",
     headers: {
       "auth-token": token,
       "Content-Type": "application/json"

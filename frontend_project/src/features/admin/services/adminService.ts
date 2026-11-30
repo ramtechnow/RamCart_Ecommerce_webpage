@@ -1,3 +1,4 @@
+import { getMemoryToken } from "../../../Utils/tokenCache";
 import { BACKEND_URL } from "../../../config";
 import { Product } from "../../catalog/types/productTypes";
 import { Order } from "../../checkout/types/orderTypes";
@@ -23,13 +24,15 @@ export interface AdminUser {
 }
 
 export const adminService = {
-  // ── Verify Admin status locally ──────────────────────────────────────────
+  // ── Verify Admin status via HttpOnly cookie or memory token ────────────────
   async verifyAdmin(): Promise<boolean> {
     try {
-      const token = localStorage.getItem("auth-token");
-      if (!token) return false;
+      const token = getMemoryToken();
+      const headers: Record<string, string> = {};
+      if (token) headers["auth-token"] = token;
       const res = await fetch(`${BACKEND_URL}/admin/verify`, {
-        headers: { "auth-token": token }
+        credentials: "include",
+        headers
       });
       return res.ok;
     } catch (err) {
@@ -66,9 +69,10 @@ export const adminService = {
   },
 
   async addProduct(productData: Omit<Product, "id" | "createdAt">): Promise<void> {
-    const token = localStorage.getItem("auth-token");
+    const token = getMemoryToken();
     const res = await fetch(`${BACKEND_URL}/addproduct`, {
-      method: "POST",
+        credentials: "include",
+        method: "POST",
       headers: {
         "auth-token": token || "",
         "Content-Type": "application/json"
@@ -105,9 +109,10 @@ export const adminService = {
   },
 
   async updateProduct(id: string, productData: Partial<Product>): Promise<void> {
-    const token = localStorage.getItem("auth-token");
+    const token = getMemoryToken();
     const res = await fetch(`${BACKEND_URL}/updateproduct`, {
-      method: "POST",
+        credentials: "include",
+        method: "POST",
       headers: {
         "auth-token": token || "",
         "Content-Type": "application/json"
@@ -144,9 +149,10 @@ export const adminService = {
   },
 
   async removeProduct(id: string): Promise<void> {
-    const token = localStorage.getItem("auth-token");
+    const token = getMemoryToken();
     const res = await fetch(`${BACKEND_URL}/removeproduct`, {
-      method: "POST",
+        credentials: "include",
+        method: "POST",
       headers: {
         "auth-token": token || "",
         "Content-Type": "application/json"
@@ -164,9 +170,10 @@ export const adminService = {
   },
 
   async updateVariantStock(id: string, color: string, change: number): Promise<void> {
-    const token = localStorage.getItem("auth-token");
+    const token = getMemoryToken();
     const res = await fetch(`${BACKEND_URL}/admin/updatevariantstock`, {
-      method: "POST",
+        credentials: "include",
+        method: "POST",
       headers: {
         "auth-token": token || "",
         "Content-Type": "application/json"
@@ -182,9 +189,10 @@ export const adminService = {
 
   // ── Users Management ─────────────────────────────────────────────────────
   async fetchUsers(): Promise<any[]> {
-    const token = localStorage.getItem("auth-token");
+    const token = getMemoryToken();
     const res = await fetch(`${BACKEND_URL}/admin/users`, {
-      headers: { "auth-token": token || "" }
+        credentials: "include",
+        headers: { "auth-token": token || "" }
     });
     if (!res.ok) throw new Error("Failed to fetch users");
     const data = await res.json();
@@ -201,9 +209,10 @@ export const adminService = {
   },
 
     async updateUserRole(email: string, isAdmin?: boolean, role?: string, vendorName?: string, vendorAddress?: string): Promise<void> {
-    const token = localStorage.getItem("auth-token");
+    const token = getMemoryToken();
     const res = await fetch(`${BACKEND_URL}/admin/updateuserrole`, {
-      method: "POST",
+        credentials: "include",
+        method: "POST",
       headers: {
         "auth-token": token || "",
         "Content-Type": "application/json"
@@ -214,9 +223,10 @@ export const adminService = {
   },
 
   async sendCampaignEmail(payload: { emails: string[]; subject: string; message: string; couponCode?: string; imageUrl?: string; title?: string }): Promise<any> {
-    const token = localStorage.getItem("auth-token");
+    const token = getMemoryToken();
     const res = await fetch(`${BACKEND_URL}/admin/send-campaign-email`, {
-      method: "POST",
+        credentials: "include",
+        method: "POST",
       headers: {
         "auth-token": token || "",
         "Content-Type": "application/json"
@@ -231,9 +241,10 @@ export const adminService = {
   },
 
   async deleteUser(email: string): Promise<void> {
-    const token = localStorage.getItem("auth-token");
+    const token = getMemoryToken();
     const res = await fetch(`${BACKEND_URL}/admin/deleteuser`, {
-      method: "POST",
+        credentials: "include",
+        method: "POST",
       headers: {
         "auth-token": token || "",
         "Content-Type": "application/json"
@@ -245,9 +256,10 @@ export const adminService = {
 
   // ── Orders Management ────────────────────────────────────────────────────
   async fetchOrders(): Promise<Order[]> {
-    const token = localStorage.getItem("auth-token");
+    const token = getMemoryToken();
     const res = await fetch(`${BACKEND_URL}/admin/orders`, {
-      headers: { "auth-token": token || "" }
+        credentials: "include",
+        headers: { "auth-token": token || "" }
     });
     if (!res.ok) throw new Error("Failed to fetch orders");
     const data = await res.json();
@@ -276,9 +288,10 @@ export const adminService = {
   },
 
   async updateOrderStatus(orderId: string, status: Order["status"]): Promise<void> {
-    const token = localStorage.getItem("auth-token");
+    const token = getMemoryToken();
     const res = await fetch(`${BACKEND_URL}/admin/orders/status`, {
-      method: "POST",
+        credentials: "include",
+        method: "POST",
       headers: {
         "auth-token": token || "",
         "Content-Type": "application/json"
@@ -299,9 +312,10 @@ export const adminService = {
     } catch (e) {}
 
     // 2. Send request to backend
-    const token = localStorage.getItem("auth-token");
+    const token = getMemoryToken();
     try {
       const res = await fetch(`${BACKEND_URL}/admin/orders/delete`, {
+        credentials: "include",
         method: "POST",
         headers: {
           "auth-token": token || "",
@@ -317,18 +331,20 @@ export const adminService = {
 
   // ── Banners Management ───────────────────────────────────────────────────
   async fetchBanners(): Promise<any[]> {
-    const token = localStorage.getItem("auth-token");
+    const token = getMemoryToken();
     const res = await fetch(`${BACKEND_URL}/admin/banners/all`, {
-      headers: { "auth-token": token || "" }
+        credentials: "include",
+        headers: { "auth-token": token || "" }
     });
     if (!res.ok) throw new Error("Failed to fetch banners");
     return res.json();
   },
 
   async createBanner(bannerData: any): Promise<void> {
-    const token = localStorage.getItem("auth-token");
+    const token = getMemoryToken();
     const res = await fetch(`${BACKEND_URL}/admin/banners/create`, {
-      method: "POST",
+        credentials: "include",
+        method: "POST",
       headers: {
         "auth-token": token || "",
         "Content-Type": "application/json"
@@ -342,9 +358,10 @@ export const adminService = {
   },
 
   async updateBanner(bannerId: string, bannerData: any): Promise<void> {
-    const token = localStorage.getItem("auth-token");
+    const token = getMemoryToken();
     try {
       const res = await fetch(`${BACKEND_URL}/admin/banners/update`, {
+        credentials: "include",
         method: "POST",
         headers: {
           "auth-token": token || "",
@@ -365,9 +382,10 @@ export const adminService = {
   },
 
   async toggleBanner(bannerId: string, isActive: boolean): Promise<void> {
-    const token = localStorage.getItem("auth-token");
+    const token = getMemoryToken();
     const res = await fetch(`${BACKEND_URL}/admin/banners/toggle`, {
-      method: "POST",
+        credentials: "include",
+        method: "POST",
       headers: {
         "auth-token": token || "",
         "Content-Type": "application/json"
@@ -378,9 +396,10 @@ export const adminService = {
   },
 
   async deleteBanner(bannerId: string): Promise<void> {
-    const token = localStorage.getItem("auth-token");
+    const token = getMemoryToken();
     const res = await fetch(`${BACKEND_URL}/admin/banners/delete`, {
-      method: "POST",
+        credentials: "include",
+        method: "POST",
       headers: {
         "auth-token": token || "",
         "Content-Type": "application/json"
@@ -392,9 +411,10 @@ export const adminService = {
 
   // ── Coupons Management ───────────────────────────────────────────────────
   async fetchCoupons(): Promise<AdminCoupon[]> {
-    const token = localStorage.getItem("auth-token");
+    const token = getMemoryToken();
     const res = await fetch(`${BACKEND_URL}/admin/coupons`, {
-      headers: { "auth-token": token || "" }
+        credentials: "include",
+        headers: { "auth-token": token || "" }
     });
     if (!res.ok) throw new Error("Failed to fetch coupons");
     const data = await res.json();
@@ -409,7 +429,7 @@ export const adminService = {
     maxUses?: number | string;
     expiresAt?: string | null;
   }): Promise<any> {
-    const token = localStorage.getItem("auth-token");
+    const token = getMemoryToken();
     const payload = {
       code: String(couponData.code).trim().toUpperCase(),
       discountType: couponData.discountType || "percentage",
@@ -422,7 +442,8 @@ export const adminService = {
     };
 
     const res = await fetch(`${BACKEND_URL}/admin/coupons/create`, {
-      method: "POST",
+        credentials: "include",
+        method: "POST",
       headers: {
         "auth-token": token || "",
         "Content-Type": "application/json"
@@ -438,9 +459,10 @@ export const adminService = {
   },
 
   async toggleCoupon(couponId: string): Promise<any> {
-    const token = localStorage.getItem("auth-token");
+    const token = getMemoryToken();
     const res = await fetch(`${BACKEND_URL}/admin/coupons/toggle`, {
-      method: "POST",
+        credentials: "include",
+        method: "POST",
       headers: {
         "auth-token": token || "",
         "Content-Type": "application/json"
@@ -455,9 +477,10 @@ export const adminService = {
   },
 
   async deleteCoupon(couponId: string): Promise<void> {
-    const token = localStorage.getItem("auth-token");
+    const token = getMemoryToken();
     const res = await fetch(`${BACKEND_URL}/admin/coupons/delete`, {
-      method: "POST",
+        credentials: "include",
+        method: "POST",
       headers: {
         "auth-token": token || "",
         "Content-Type": "application/json"
@@ -481,9 +504,10 @@ export const adminService = {
   },
 
   async updateCategoryCard(cardData: any): Promise<any> {
-    const token = localStorage.getItem("auth-token");
+    const token = getMemoryToken();
     const res = await fetch(`${BACKEND_URL}/admin/categories/update`, {
-      method: "POST",
+        credentials: "include",
+        method: "POST",
       headers: {
         "auth-token": token || "",
         "Content-Type": "application/json"
@@ -498,9 +522,10 @@ export const adminService = {
   },
 
   async resetCategoryCards(): Promise<any[]> {
-    const token = localStorage.getItem("auth-token");
+    const token = getMemoryToken();
     const res = await fetch(`${BACKEND_URL}/admin/categories/reset`, {
-      method: "POST",
+        credentials: "include",
+        method: "POST",
       headers: {
         "auth-token": token || "",
         "Content-Type": "application/json"

@@ -1,3 +1,4 @@
+import { getMemoryToken } from "../Utils/tokenCache";
 import React, { useState, useCallback, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -189,11 +190,12 @@ export const Checkout: React.FC = () => {
   useEffect(() => {
     const fetchSavedAddresses = async () => {
       try {
-        const token = localStorage.getItem("auth-token");
+        const token = getMemoryToken();
         if (!token) return;
 
         const res = await fetch(`${BACKEND_URL}/user/profile`, {
-          headers: { "auth-token": token }
+        credentials: "include",
+        headers: { "auth-token": token }
         });
         if (res.ok) {
           const data = await res.json();

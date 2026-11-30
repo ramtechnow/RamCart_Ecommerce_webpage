@@ -15,76 +15,6 @@ export const AdminUsersTab = ({
   const [cartFilter, setCartFilter] = useState("all"); // "all" | "active" | "empty"
   
   const [expandedUserEmail, setExpandedUserEmail] = useState(null);
-  const [vendorModal, setVendorModal] = useState({
-    isOpen: false,
-    user: null,
-    vendorName: "",
-    vendorAddress: ""
-  });
-
-  const handleOpenVendorModal = (user) => {
-    setVendorModal({
-      isOpen: true,
-      user,
-      vendorName: user.vendorName || user.name || "",
-      vendorAddress: user.vendorAddress || ""
-    });
-  };
-
-  const handleSaveVendorPromotion = async () => {
-    if (!vendorModal.vendorName.trim()) {
-      addToast("Please enter an official Vendor / Business Name", "warning");
-      return;
-    }
-
-    try {
-      await adminApi.updateUserRole(
-        vendorModal.user.email, 
-        false, 
-        'vendor', 
-        vendorModal.vendorName.trim(),
-        vendorModal.vendorAddress.trim()
-      );
-      // Instant local state update for 0ms latency in UI!
-      if (vendorModal.user) {
-        vendorModal.user.role = 'vendor';
-        vendorModal.user.vendorName = vendorModal.vendorName.trim();
-        vendorModal.user.vendorAddress = vendorModal.vendorAddress.trim();
-        vendorModal.user.isAdmin = false;
-      }
-      addToast(`🎉 Successfully updated Vendor "${vendorModal.vendorName.trim()}"!`, "success");
-      if (logAction) logAction(`Updated user ${vendorModal.user.email} to Vendor: "${vendorModal.vendorName.trim()}"`);
-      setVendorModal({ isOpen: false, user: null, vendorName: "", vendorAddress: "" });
-      if (onRefreshUsers) onRefreshUsers();
-    } catch (err) {
-      console.error(err);
-      addToast(err.message || "Failed to promote to vendor", "error");
-    }
-  };
-
-  const handleRevokeVendor = (user) => {
-    triggerConfirm({
-      title: "Revoke Vendor Privileges?",
-      message: `Are you sure you want to revoke vendor privileges for "${user.name}" (${user.vendorName || user.email})? They will become a standard customer.`,
-      confirmText: "Revoke Vendor",
-      onConfirm: async () => {
-        try {
-          await adminApi.updateUserRole(user.email, false, 'customer', '', '');
-          if (user) {
-            user.role = 'customer';
-            user.vendorName = '';
-            user.vendorAddress = '';
-          }
-          addToast(`Revoked vendor rights for ${user.email}`, "success");
-          if (logAction) logAction(`Revoked vendor rights for ${user.email}`);
-          if (onRefreshUsers) onRefreshUsers();
-        } catch (err) {
-          console.error(err);
-          addToast(err.message || "Failed to revoke vendor rights", "error");
-        }
-      }
-    });
-  };
 
   // Cart normalization helpers
   const getNormalizedCartItems = (cartData) => {
@@ -395,38 +325,6 @@ export const AdminUsersTab = ({
                   {isExpanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
                   <span>Cart</span>
                 </button>
-                {u.role === 'vendor' ? (
-                  <>
-                    <button 
-                      type="button"
-                      onClick={() => handleOpenVendorModal(u)}
-                      className="px-2 py-1 border border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 text-[11px] font-bold rounded-lg flex items-center gap-1 transition-all cursor-pointer"
-                      title="Edit Vendor Brand Name"
-                    >
-                      <Store size={12} />
-                      <span>Edit Vendor Name</span>
-                    </button>
-                    <button 
-                      type="button"
-                      onClick={() => handleRevokeVendor(u)}
-                      className="px-2 py-1 border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-[11px] font-bold rounded-lg flex items-center gap-1 transition-all cursor-pointer bg-white dark:bg-zinc-900"
-                      title="Revoke vendor status"
-                    >
-                      <AlertTriangle size={12} />
-                      <span>Revoke Vendor</span>
-                    </button>
-                  </>
-                ) : !u.isAdmin ? (
-                  <button 
-                    type="button"
-                    onClick={() => handleOpenVendorModal(u)}
-                    className="px-2 py-1 border border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 text-[11px] font-bold rounded-lg flex items-center gap-1 transition-all cursor-pointer"
-                    title="Promote customer to Vendor"
-                  >
-                    <Store size={12} />
-                    <span>Make Vendor</span>
-                  </button>
-                ) : null}
                 <button 
                   type="button"
                   onClick={() => handleToggleRole(u)}
@@ -453,75 +351,6 @@ export const AdminUsersTab = ({
           </div>
         )}
       </div>
-
-      {/* Vendor Promotion / Edit Modal */}
-      {vendorModal.isOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#171622] border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-2xl flex flex-col gap-4 animate-scale-up">
-            <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-3">
-              <div className="flex items-center gap-2">
-                <Store size={18} className="text-amber-500" />
-                <h3 className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100">
-                  {vendorModal.user?.role === 'vendor' ? 'Edit Vendor Business Details' : 'Promote User to Vendor'}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setVendorModal({ isOpen: false, user: null, vendorName: "" })}
-                className="text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 bg-transparent border-none cursor-pointer"
-              >
-                <X size={16} />
-              </button>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-bold text-zinc-700 dark:text-zinc-300">
-                Official Vendor / Brand Name
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. Ramesh Silks & Handlooms, Elite Trends"
-                value={vendorModal.vendorName}
-                onChange={(e) => setVendorModal(prev => ({ ...prev, vendorName: e.target.value }))}
-                className="h-10 px-3 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-medium text-zinc-900 dark:text-zinc-100 outline-none"
-              />
-              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                This brand name will be stamped on products uploaded by this vendor account.
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-bold text-zinc-700 dark:text-zinc-300">
-                Vendor Business Address / Location (City, State)
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. Salem, Tamil Nadu or Surat, Gujarat"
-                value={vendorModal.vendorAddress}
-                onChange={(e) => setVendorModal(prev => ({ ...prev, vendorAddress: e.target.value }))}
-                className="h-10 px-3 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-medium text-zinc-900 dark:text-zinc-100 outline-none"
-              />
-            </div>
-
-            <div className="flex justify-end gap-2 pt-2 border-t border-zinc-200 dark:border-zinc-800">
-              <button
-                type="button"
-                onClick={() => setVendorModal({ isOpen: false, user: null, vendorName: "" })}
-                className="px-4 py-2 text-xs font-bold rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleSaveVendorPromotion}
-                className="px-4 py-2 text-xs font-bold rounded-xl bg-black text-white dark:bg-white dark:text-black cursor-pointer shadow-xs border-none"
-              >
-                Save Vendor
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

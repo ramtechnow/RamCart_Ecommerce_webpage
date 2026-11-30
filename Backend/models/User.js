@@ -24,7 +24,7 @@ const UserSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    enum: ['admin', 'customer', 'vendor'],
+    enum: ['admin', 'sales_manager', 'purchase_entry', 'hr', 'reception', 'customer'],
     default: 'customer',
   },
   vendorName: {

@@ -1,16 +1,18 @@
+import { getMemoryToken } from "../../../Utils/tokenCache";
 import { BACKEND_URL } from "../../../config";
 import { fetchProducts } from "../../catalog/services/productService";
 import { CartItem } from "../types/cartTypes";
 
 // Fetch user's cart from Express backend
 export const fetchUserCart = async (userId: string): Promise<CartItem[]> => {
-  const token = localStorage.getItem("auth-token");
+  const token = getMemoryToken();
   if (!token) return [];
 
   const [productsRes, cartRes] = await Promise.all([
     fetchProducts(),
     fetch(`${BACKEND_URL}/getcart`, {
-      method: "GET",
+        credentials: "include",
+        method: "GET",
       headers: {
         "auth-token": token,
         "Content-Type": "application/json"
@@ -54,11 +56,12 @@ export const addOrUpdateCartItem = async (
   color: string, 
   qty: number
 ): Promise<void> => {
-  const token = localStorage.getItem("auth-token");
+  const token = getMemoryToken();
   if (!token) return;
 
   const res = await fetch(`${BACKEND_URL}/addtocart`, {
-    method: "POST",
+        credentials: "include",
+        method: "POST",
     headers: {
       "auth-token": token,
       "Content-Type": "application/json"
@@ -83,11 +86,12 @@ export const updateCartItemQty = async (
   color: string,
   qty: number
 ): Promise<void> => {
-  const token = localStorage.getItem("auth-token");
+  const token = getMemoryToken();
   if (!token) return;
 
   const res = await fetch(`${BACKEND_URL}/addtocart`, {
-    method: "POST",
+        credentials: "include",
+        method: "POST",
     headers: {
       "auth-token": token,
       "Content-Type": "application/json"
@@ -111,12 +115,13 @@ export const deleteCartItemDoc = async (
   size: string,
   color: string
 ): Promise<void> => {
-  const token = localStorage.getItem("auth-token");
+  const token = getMemoryToken();
   if (!token) return;
 
   const key = `${productId}-${size}-${color}`;
   const res = await fetch(`${BACKEND_URL}/removefromcart`, {
-    method: "POST",
+        credentials: "include",
+        method: "POST",
     headers: {
       "auth-token": token,
       "Content-Type": "application/json"
@@ -132,11 +137,12 @@ export const deleteCartItemDoc = async (
 
 // Clear entire cart for a user in backend
 export const clearUserCartDocs = async (_userId: string): Promise<void> => {
-  const token = localStorage.getItem("auth-token");
+  const token = getMemoryToken();
   if (!token) return;
 
   const res = await fetch(`${BACKEND_URL}/clearcart`, {
-    method: "POST",
+        credentials: "include",
+        method: "POST",
     headers: {
       "auth-token": token,
       "Content-Type": "application/json"

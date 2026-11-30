@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useAppSelector } from "../store/hooks";
 import { adminApi } from "../Utils/adminApi";
@@ -14,6 +14,12 @@ import { AdminBannersTab } from "../Components/admin/AdminBannersTab";
 import { AdminCategoriesTab } from "../Components/admin/AdminCategoriesTab";
 import { AdminSeasonalTab } from "../Components/admin/AdminSeasonalTab";
 import { AdminMarketingCRMTab } from "../Components/admin/AdminMarketingCRMTab";
+import { AdminStockInTab } from "../Components/admin/AdminStockInTab";
+import { AdminAgencyReturnTab } from "../Components/admin/AdminAgencyReturnTab";
+import { AdminAgenciesTab } from "../Components/admin/AdminAgenciesTab";
+import { AdminStaffTab } from "../Components/admin/AdminStaffTab";
+import { AdminProfitTab } from "../Components/admin/AdminProfitTab";
+import { STAFF_ROLES } from "../store/slices/authSlice";
 
 // UI Components
 import { AdminSidebar } from "../Components/admin/AdminSidebar";
@@ -34,26 +40,35 @@ export const AdminPanel: React.FC = () => {
   
   // 1. Secure Authentication from Redux
   const { user, loading: authLoading } = useAppSelector((state) => state.auth);
-  const isSuperAdmin = user?.role === "admin" || user?.email?.toLowerCase() === "bvhss20@gmail.com";
-  const isVendor = user?.role === "vendor";
-  const isAuthorized = isSuperAdmin || isVendor;
+  const userRole = (user?.email?.toLowerCase() === "bvhss20@gmail.com" || user?.role === "admin")
+    ? "admin"
+    : (user?.role || "customer");
+  const isSuperAdmin = userRole === "admin";
+  const isAuthorized = STAFF_ROLES.includes(userRole as any);
+
+  const ROLE_ALLOWED_TABS: Record<string, string[]> = {
+    admin: ['dashboard', 'orders', 'list', 'add', 'stock-in', 'agency-return', 'agencies', 'profit', 'staff', 'users', 'marketing', 'coupons', 'banners', 'categories', 'seasonal'],
+    sales_manager: ['dashboard', 'orders', 'list', 'add', 'stock-in', 'agency-return', 'agencies', 'profit', 'users', 'marketing', 'coupons', 'banners', 'categories', 'seasonal'],
+    purchase_entry: ['stock-in', 'agency-return', 'agencies'],
+    hr: ['staff'],
+    reception: ['orders', 'users']
+  };
+  const allowedTabs = ROLE_ALLOWED_TABS[userRole] || ['dashboard'];
 
   // 2. Active Tab State with query parameter support (e.g. /admin?tab=add)
   const [searchParams] = useSearchParams();
   const queryTab = searchParams.get("tab");
-  const [activeTab, setActiveTab] = useState(queryTab || (isVendor ? "add" : "dashboard"));
+  const [activeTab, setActiveTab] = useState(
+    queryTab && allowedTabs.includes(queryTab) ? queryTab : allowedTabs[0]
+  );
 
   useEffect(() => {
-    if (queryTab) {
-      if (isVendor && !["list", "add"].includes(queryTab)) {
-        setActiveTab("list");
-      } else {
-        setActiveTab(queryTab);
-      }
-    } else if (isVendor && !["list", "add"].includes(activeTab)) {
-      setActiveTab("list");
+    if (queryTab && allowedTabs.includes(queryTab)) {
+      setActiveTab(queryTab);
+    } else if (!allowedTabs.includes(activeTab)) {
+      setActiveTab(allowedTabs[0]);
     }
-  }, [queryTab, isVendor, activeTab]);
+  }, [queryTab, userRole, activeTab]);
 
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
@@ -63,16 +78,6 @@ export const AdminPanel: React.FC = () => {
   const [orders, setOrders] = useState<any[]>([]);
   const [coupons, setCoupons] = useState<any[]>([]);
   const [banners, setBanners] = useState<any[]>([]);
-
-  // Filter vendor specific products for sidebar counter
-  const vendorSpecificProducts = useMemo(() => {
-    if (!isVendor) return products;
-    const vName = (user?.vendorName || user?.name || "").toLowerCase().trim();
-    return products.filter((p: any) => {
-      const pv = (p.vendor || "").toLowerCase().trim();
-      return pv && (pv.includes(vName) || vName.includes(pv));
-    });
-  }, [products, isVendor, user]);
 
   // Fetch Loaders and Error triggers
   const [fetchingData, setFetchingData] = useState(false);
@@ -235,88 +240,21 @@ export const AdminPanel: React.FC = () => {
     }
   };
 
-  // Load Admin Data from Firestore / Backend
+  // Load Admin Data from Backend (Role-aware)
   const fetchAllAdminData = useCallback(async () => {
     setFetchingData(true);
     setFetchError(null);
     try {
-      if (isVendor) {
-        // Vendors only manage their catalog products; avoid calling restricted admin-only endpoints
-        try {
-          const freshProds = await adminApi.fetchProducts();
-          const prodsList = Array.isArray(freshProds) ? freshProds : (freshProds as any)?.products || [];
-          setProducts(prodsList);
-
-          // Build Vendor-specific notifications
-          const vName = (user?.vendorName || user?.name || "").toLowerCase().trim();
-          const myProds = prodsList.filter((p: any) => {
-            const pv = (p.vendor || "").toLowerCase().trim();
-            return pv && (pv.includes(vName) || vName.includes(pv));
-          });
-
-          // 1. Read Admin Restock Requests from localStorage
-          let savedRequests: any[] = [];
-          try {
-            savedRequests = JSON.parse(localStorage.getItem('ramcart_stock_requests') || '[]');
-          } catch (e) {}
-
-          const vendorNotifs: any[] = [];
-
-          // Add restock requests from Admin (high priority alerts)
-          savedRequests.forEach((req: any) => {
-            vendorNotifs.push({
-              id: req.id,
-              title: `📢 Admin Restock Request: +${req.requestedUnits} Units`,
-              message: `Store Admin requested stock for "${req.productName}". Note: "${req.note}"`,
-              time: req.createdAt ? new Date(req.createdAt).toLocaleDateString() : "Pending",
-              type: "alert",
-              unread: req.status === "pending",
-              isStockRequest: true,
-              productId: req.productId,
-              requestedUnits: req.requestedUnits
-            });
-          });
-
-          // Add Low Stock warnings for vendor's products (< 15 units)
-          myProds.filter((p: any) => (p.stockCount ?? 0) < 15).forEach((p: any) => {
-            vendorNotifs.push({
-              id: `stock-${p.id}`,
-              title: `⚠️ Low Inventory: ${p.name}`,
-              message: `Only ${p.stockCount ?? 0} units left in stock. Consider replenishing.`,
-              time: "Stock Alert",
-              type: "alert",
-              unread: true,
-              productId: p.id
-            });
-          });
-
-          // Add Active listing confirmations
-          myProds.slice(0, 5).forEach((p: any) => {
-            vendorNotifs.push({
-              id: `vprod-${p.id}`,
-              title: `✅ Active Listing: ${p.name}`,
-              message: `Listed in ${p.category} with ${p.stockCount ?? 0} units stock at ₹${p.newPrice || p.new_price}.`,
-              time: "Live on Storefront",
-              type: "product",
-              unread: false,
-              productId: p.id
-            });
-          });
-
-          setAdminNotifications(vendorNotifs);
-
-        } catch (err: any) {
-          console.warn("Could not fetch catalog products for vendor:", err);
-        }
-        return;
-      }
+      const canFetchUsers = ['admin', 'sales_manager', 'reception'].includes(userRole);
+      const canFetchOrders = ['admin', 'sales_manager', 'reception'].includes(userRole);
+      const canFetchPromo = ['admin', 'sales_manager'].includes(userRole);
 
       const [prodData, usersData, ordersData, couponsData, bannersData] = await Promise.allSettled([
         adminApi.fetchProducts(),
-        adminApi.fetchUsers(),
-        adminApi.fetchOrders(),
-        adminApi.fetchCoupons(),
-        adminApi.fetchBanners()
+        canFetchUsers ? adminApi.fetchUsers() : Promise.resolve([]),
+        canFetchOrders ? adminApi.fetchOrders() : Promise.resolve([]),
+        canFetchPromo ? adminApi.fetchCoupons() : Promise.resolve({ coupons: [] }),
+        canFetchPromo ? adminApi.fetchBanners() : Promise.resolve([])
       ]);
 
       if (prodData.status === "fulfilled") {
@@ -459,7 +397,7 @@ export const AdminPanel: React.FC = () => {
     } finally {
       setFetchingData(false);
     }
-  }, [dispatch, isVendor]);
+  }, [dispatch, userRole]);
 
   // Initial fetch and polling
   useEffect(() => {
@@ -521,13 +459,12 @@ export const AdminPanel: React.FC = () => {
       <AdminSidebar 
         activeTab={activeTab} 
         setActiveTab={setActiveTab}
-        productsCount={isVendor ? vendorSpecificProducts.length : products.length}
+        productsCount={products.length}
         usersCount={users.length}
         ordersCount={orders.length}
         couponsCount={coupons.length}
         bannersCount={banners.length}
-        isVendor={isVendor}
-        vendorName={user?.vendorName || user?.name || ''}
+        userRole={userRole}
         isMobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
@@ -544,7 +481,7 @@ export const AdminPanel: React.FC = () => {
           onClearAll={handleClearAllNotifications}
           onProcessOrder={handleProcessOrder}
           onToggleMobileSidebar={() => setMobileSidebarOpen(prev => !prev)}
-          isVendor={isVendor}
+          isVendor={false}
           onRestock={handleVendorRestock}
         />
 
@@ -587,7 +524,7 @@ export const AdminPanel: React.FC = () => {
           )}
 
           {/* Render Active Tab */}
-          {activeTab === "dashboard" && !isVendor && (
+          {activeTab === "dashboard" && allowedTabs.includes("dashboard") && (
             <AdminDashboardTab 
               products={products as any}
               users={users as any}
@@ -597,19 +534,19 @@ export const AdminPanel: React.FC = () => {
             />
           )}
 
-          {activeTab === "list" && (
+          {activeTab === "list" && allowedTabs.includes("list") && (
             <AdminCatalogTab 
               products={products as any}
               onRefreshProducts={fetchAllAdminData as any}
               addToast={triggerToast as any}
               triggerConfirm={triggerConfirm as any}
               logAction={logAction as any}
-              isVendor={isVendor}
-              vendorName={user?.vendorName || user?.name || ""}
+              isVendor={false}
+              vendorName=""
             />
           )}
 
-          {activeTab === "add" && (
+          {activeTab === "add" && allowedTabs.includes("add") && (
             <AdminAddProductTab 
               onProductAdded={(() => {
                 fetchAllAdminData();
@@ -617,12 +554,45 @@ export const AdminPanel: React.FC = () => {
               }) as any}
               addToast={triggerToast as any}
               logAction={logAction as any}
-              isVendor={isVendor}
-              vendorName={user?.vendorName || user?.name || ""}
+              isVendor={false}
+              vendorName=""
             />
           )}
 
-          {activeTab === "users" && !isVendor && (
+          {activeTab === "stock-in" && allowedTabs.includes("stock-in") && (
+            <AdminStockInTab
+              products={products as any}
+              onRefreshProducts={fetchAllAdminData}
+              showToast={triggerToast as any}
+            />
+          )}
+
+          {activeTab === "agency-return" && allowedTabs.includes("agency-return") && (
+            <AdminAgencyReturnTab
+              onRefreshProducts={fetchAllAdminData}
+              showToast={triggerToast as any}
+            />
+          )}
+
+          {activeTab === "agencies" && allowedTabs.includes("agencies") && (
+            <AdminAgenciesTab
+              userRole={userRole}
+              showToast={triggerToast as any}
+            />
+          )}
+
+          {activeTab === "profit" && allowedTabs.includes("profit") && (
+            <AdminProfitTab />
+          )}
+
+          {activeTab === "staff" && allowedTabs.includes("staff") && (
+            <AdminStaffTab
+              userRole={userRole}
+              showToast={triggerToast as any}
+            />
+          )}
+
+          {activeTab === "users" && allowedTabs.includes("users") && (
             <AdminUsersTab 
               users={users as any}
               products={products as any}
@@ -633,7 +603,7 @@ export const AdminPanel: React.FC = () => {
             />
           )}
 
-          {activeTab === "orders" && !isVendor && (
+          {activeTab === "orders" && allowedTabs.includes("orders") && (
             <AdminOrdersTab 
               orders={orders as any}
               products={products as any}
@@ -644,7 +614,7 @@ export const AdminPanel: React.FC = () => {
             />
           )}
 
-          {activeTab === "marketing" && !isVendor && (
+          {activeTab === "marketing" && allowedTabs.includes("marketing") && (
             <AdminMarketingCRMTab 
               users={users as any}
               orders={orders as any}
@@ -654,7 +624,7 @@ export const AdminPanel: React.FC = () => {
             />
           )}
 
-          {activeTab === "coupons" && !isVendor && (
+          {activeTab === "coupons" && allowedTabs.includes("coupons") && (
             <AdminCouponsTab 
               coupons={coupons as any}
               onRefreshCoupons={fetchAllAdminData as any}
@@ -664,7 +634,7 @@ export const AdminPanel: React.FC = () => {
             />
           )}
 
-          {activeTab === "banners" && !isVendor && (
+          {activeTab === "banners" && allowedTabs.includes("banners") && (
             <AdminBannersTab 
               banners={banners as any}
               onRefreshBanners={fetchAllAdminData as any}
@@ -674,7 +644,7 @@ export const AdminPanel: React.FC = () => {
             />
           )}
 
-          {activeTab === "categories" && !isVendor && (
+          {activeTab === "categories" && allowedTabs.includes("categories") && (
             <AdminCategoriesTab
               addToast={triggerToast}
               triggerConfirm={triggerConfirm}
@@ -682,7 +652,7 @@ export const AdminPanel: React.FC = () => {
             />
           )}
 
-          {activeTab === "seasonal" && !isVendor && (
+          {activeTab === "seasonal" && allowedTabs.includes("seasonal") && (
             <AdminSeasonalTab 
               addToast={triggerToast}
               logAction={logAction}

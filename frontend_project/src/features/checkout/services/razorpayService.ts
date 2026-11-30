@@ -1,3 +1,4 @@
+import { getMemoryToken } from "../../../Utils/tokenCache";
 import { BACKEND_URL } from "../../../config";
 import { OrderItem, AddressValues } from "../types/orderTypes";
 
@@ -89,9 +90,10 @@ export const createRazorpayOrder = async (
   error?: string;
 }> => {
   try {
-    const token = localStorage.getItem("auth-token");
+    const token = getMemoryToken();
     const res = await fetch(`${BACKEND_URL}/payment/create-order`, {
-      method: "POST",
+        credentials: "include",
+        method: "POST",
       headers: {
         "auth-token": token || "",
         "Content-Type": "application/json"
@@ -133,9 +135,10 @@ export const verifyRazorpayPayment = async (payload: {
   error?: string;
 }> => {
   try {
-    const token = localStorage.getItem("auth-token");
+    const token = getMemoryToken();
     const res = await fetch(`${BACKEND_URL}/payment/verify-payment`, {
-      method: "POST",
+        credentials: "include",
+        method: "POST",
       headers: {
         "auth-token": token || "",
         "Content-Type": "application/json"
@@ -167,9 +170,10 @@ export const processOrderRefund = async (
   reason: string = "Customer cancellation"
 ): Promise<{ success: boolean; message?: string; error?: string }> => {
   try {
-    const token = localStorage.getItem("auth-token");
+    const token = getMemoryToken();
     const res = await fetch(`${BACKEND_URL}/payment/refund`, {
-      method: "POST",
+        credentials: "include",
+        method: "POST",
       headers: {
         "auth-token": token || "",
         "Content-Type": "application/json"

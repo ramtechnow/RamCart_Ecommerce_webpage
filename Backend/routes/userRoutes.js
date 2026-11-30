@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const userController = require('../controllers/userController');
-const { fetchUser, fetchAdmin } = require('../middleware/auth');
+const { fetchUser, fetchAdmin, requireRole } = require('../middleware/auth');
 
 // Auth routes
 router.post('/signup', userController.signup);
@@ -11,6 +11,7 @@ router.post('/auth/verify-login-otp', userController.verifyLoginOtp);
 router.post('/auth/forgot-password', userController.forgotPassword);
 router.post('/auth/reset-password', userController.resetPassword);
 router.post('/auth/firebase-sync', userController.firebaseSync);
+router.post('/auth/logout', userController.logout);
 
 // Cart routes
 router.get('/getcart', fetchUser, userController.getCart);
@@ -25,10 +26,10 @@ router.post('/removefromwishlist', fetchUser, userController.removeFromWishlist)
 
 // Admin routes
 router.get('/admin/verify', fetchAdmin, userController.verifyAdmin);
-router.get('/admin/users', fetchAdmin, userController.getAllUsers);
-router.post('/admin/updateuserrole', fetchAdmin, userController.updateUserRole);
-router.post('/admin/deleteuser', fetchAdmin, userController.deleteUser);
-router.post('/admin/send-campaign-email', fetchAdmin, userController.sendCampaignEmail);
+router.get('/admin/users', fetchAdmin, requireRole('admin', 'sales_manager', 'reception'), userController.getAllUsers);
+router.post('/admin/updateuserrole', fetchAdmin, requireRole('admin'), userController.updateUserRole);
+router.post('/admin/deleteuser', fetchAdmin, requireRole('admin'), userController.deleteUser);
+router.post('/admin/send-campaign-email', fetchAdmin, requireRole('admin', 'sales_manager'), userController.sendCampaignEmail);
 
 // Profile & Address Book routes
 router.get('/user/profile', fetchUser, userController.getProfile);

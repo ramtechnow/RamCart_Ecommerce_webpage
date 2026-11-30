@@ -3,6 +3,8 @@ import { setUser, setAuthLoading, setAuthError, clearAuth } from "../../../store
 import { addToast } from "../../../store/slices/toastSlice";
 import { auth } from "../../../config/firebase";
 import { syncUserProfile } from "../services/authService";
+import { BACKEND_URL } from "../../../config";
+import { clearMemoryToken } from "../../../Utils/tokenCache";
 import { 
   signInWithEmailAndPassword, 
   createUserWithEmailAndPassword, 
@@ -85,8 +87,12 @@ export const useAuth = () => {
   const logoutUser = async () => {
     dispatch(setAuthLoading(true));
     try {
-      await signOut(auth);
-      localStorage.removeItem("auth-token");
+      await signOut(auth).catch(() => {});
+      await fetch(`${BACKEND_URL}/auth/logout`, {
+        method: "POST",
+        credentials: "include",
+      }).catch(() => {});
+      clearMemoryToken();
       dispatch(clearAuth());
       dispatch(addToast({ message: "Signed out successfully.", type: "info" }));
       return { success: true };

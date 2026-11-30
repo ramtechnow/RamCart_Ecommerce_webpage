@@ -1,6 +1,7 @@
 import React from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useAppSelector } from "../store/hooks";
+import { STAFF_ROLES } from "../store/slices/authSlice";
 import { Spinner } from "../Components/ui/Spinner";
 
 interface ProtectedRouteProps {
@@ -21,14 +22,14 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requir
   }
 
   if (!user) {
-    // Redirect to login page and save the intended location
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
   if (requireAdmin) {
-    const isOwnerOrAdminOrVendor = user.role === "admin" || user.role === "vendor" || user.email?.toLowerCase() === "bvhss20@gmail.com";
-    if (!isOwnerOrAdminOrVendor) {
-      // Redirect to root if the user doesn't have administrative or vendor access
+    const isStaffOrAdmin =
+      STAFF_ROLES.includes(user.role as any) ||
+      user.email?.toLowerCase() === "bvhss20@gmail.com";
+    if (!isStaffOrAdmin) {
       return <Navigate to="/" replace />;
     }
   }

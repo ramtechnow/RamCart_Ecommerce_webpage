@@ -16,8 +16,29 @@ import {
   Zap,
   ShieldCheck,
   Send,
-  X
+  X,
+  PackagePlus,
+  RotateCcw,
+  Building2,
+  TrendingUp,
+  UserCog
 } from 'lucide-react';
+
+const ROLE_TABS = {
+  admin: ['dashboard', 'orders', 'list', 'add', 'stock-in', 'agency-return', 'agencies', 'profit', 'staff', 'users', 'marketing', 'coupons', 'banners', 'categories', 'seasonal'],
+  sales_manager: ['dashboard', 'orders', 'list', 'add', 'stock-in', 'agency-return', 'agencies', 'profit', 'users', 'marketing', 'coupons', 'banners', 'categories', 'seasonal'],
+  purchase_entry: ['stock-in', 'agency-return', 'agencies'],
+  hr: ['staff'],
+  reception: ['orders', 'users']
+};
+
+const ROLE_DISPLAY = {
+  admin: 'Super Admin',
+  sales_manager: 'Sales Manager',
+  purchase_entry: 'Purchase Entry',
+  hr: 'HR Manager',
+  reception: 'Reception'
+};
 
 export const AdminSidebar = ({
   activeTab,
@@ -27,8 +48,7 @@ export const AdminSidebar = ({
   ordersCount = 0,
   couponsCount = 0,
   bannersCount = 0,
-  isVendor = false,
-  vendorName = "",
+  userRole = "admin",
   isMobileOpen = false,
   onCloseMobile = () => {}
 }) => {
@@ -96,24 +116,28 @@ export const AdminSidebar = ({
     onCloseMobile();
   };
 
-  // ─── Menu Items ────────────────────────────────────────────────
-  const menuItems = isVendor 
-    ? [
-        { id: 'list', label: 'Vendor Products', icon: ShoppingBag, count: productsCount },
-        { id: 'add', label: 'Add Product', icon: PlusCircle }
-      ]
-    : [
-        { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-        { id: 'list', label: 'Catalog', icon: ShoppingBag, count: productsCount },
-        { id: 'add', label: 'Add Product', icon: PlusCircle },
-        { id: 'users', label: 'Users List', icon: Users, count: usersCount },
-        { id: 'orders', label: 'Orders', icon: ShoppingCart, count: ordersCount },
-        { id: 'marketing', label: 'CRM & Marketing', icon: Send, count: 'New' },
-        { id: 'coupons', label: 'Coupons', icon: Tag, count: couponsCount },
-        { id: 'banners', label: 'Hero Banners', icon: ImageIcon, count: bannersCount },
-        { id: 'categories', label: 'Category Showcase', icon: Layers },
-        { id: 'seasonal', label: 'Seasonal Offers', icon: Sparkles }
-      ];
+  // ─── Menu Items (RBAC Filtered) ────────────────────────────────
+  const allMenuItems = [
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { id: 'orders', label: 'Orders & Print', icon: ShoppingCart, count: ordersCount },
+    { id: 'list', label: 'Catalog', icon: ShoppingBag, count: productsCount },
+    { id: 'add', label: 'Add Product', icon: PlusCircle },
+    { id: 'stock-in', label: 'Stock In (LR/PE)', icon: PackagePlus },
+    { id: 'agency-return', label: 'Agency Return', icon: RotateCcw },
+    { id: 'agencies', label: 'Agencies', icon: Building2 },
+    { id: 'profit', label: 'Profit & GST', icon: TrendingUp },
+    { id: 'staff', label: 'Staff & HR', icon: UserCog },
+    { id: 'users', label: 'Customers List', icon: Users, count: usersCount },
+    { id: 'marketing', label: 'CRM & Marketing', icon: Send },
+    { id: 'coupons', label: 'Coupons', icon: Tag, count: couponsCount },
+    { id: 'banners', label: 'Hero Banners', icon: ImageIcon, count: bannersCount },
+    { id: 'categories', label: 'Category Showcase', icon: Layers },
+    { id: 'seasonal', label: 'Seasonal Offers', icon: Sparkles }
+  ];
+
+  const allowedIds = ROLE_TABS[userRole] || ROLE_TABS.admin;
+  const menuItems = allMenuItems.filter((item) => allowedIds.includes(item.id));
+  const roleLabel = ROLE_DISPLAY[userRole] || 'Staff';
 
   return (
     <>
@@ -144,14 +168,14 @@ export const AdminSidebar = ({
               >
                 <span>RamCart</span>
                 <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-black text-white dark:bg-white dark:text-black uppercase tracking-wider">
-                  {isVendor ? "Vendor" : "Admin"}
+                  {userRole === 'admin' ? 'Super' : 'Staff'}
                 </span>
               </h1>
               <span 
                 className="text-[10px] font-bold uppercase tracking-wider block mt-0.5"
                 style={{ color: 'var(--text-secondary)' }}
               >
-                {isVendor ? "Vendor Console" : "Management Console"}
+                {roleLabel} Console
               </span>
             </div>
           </div>
@@ -232,7 +256,7 @@ export const AdminSidebar = ({
             </div>
             <div className="flex flex-col min-w-0 flex-1">
               <span className="text-xs font-black truncate text-zinc-900 dark:text-zinc-100">
-                {isVendor ? (vendorName || user?.vendorName || user?.name || 'Vendor') : (user?.name || 'Admin')}
+                {user?.name || roleLabel}
               </span>
               <div className="flex items-center gap-1">
                 <ShieldCheck
@@ -240,21 +264,23 @@ export const AdminSidebar = ({
                   className="text-zinc-600 dark:text-zinc-400 shrink-0"
                 />
                 <span className="text-[10px] font-bold text-zinc-600 dark:text-zinc-400 uppercase tracking-wider truncate">
-                  {isVendor ? 'Verified Vendor' : (user?.role === 'admin' ? 'Root Admin' : 'Admin')}
+                  {roleLabel}
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Quick Action Button */}
-          <button
-            type="button"
-            onClick={handleQuickAction}
-            className="w-full flex items-center justify-center gap-1.5 py-2 px-4 bg-black hover:bg-zinc-800 text-white dark:bg-white dark:text-black dark:hover:bg-zinc-200 rounded-xl transition-all duration-150 text-xs font-bold cursor-pointer border-none shadow-xs"
-          >
-            <Zap size={13} className="fill-current" />
-            {isVendor ? '+ Add Vendor Product' : 'Add product'}
-          </button>
+          {/* Quick Action Button (only for roles that can add products) */}
+          {(userRole === 'admin' || userRole === 'sales_manager') && (
+            <button
+              type="button"
+              onClick={handleQuickAction}
+              className="w-full flex items-center justify-center gap-1.5 py-2 px-4 bg-black hover:bg-zinc-800 text-white dark:bg-white dark:text-black dark:hover:bg-zinc-200 rounded-xl transition-all duration-150 text-xs font-bold cursor-pointer border-none shadow-xs"
+            >
+              <Zap size={13} className="fill-current" />
+              Add product
+            </button>
+          )}
 
           {/* Logout Button */}
           <button

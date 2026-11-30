@@ -27,6 +27,7 @@ const Wishlist = lazy(() => import("./Pages/Wishlist"));
 const Checkout = lazy(() => import("./Pages/Checkout"));
 const Orders = lazy(() => import("./Pages/Orders"));
 const Login = lazy(() => import("./Pages/Login"));
+const StaffLogin = lazy(() => import("./Pages/StaffLogin"));
 const AdminPanel = lazy(() => import("./Pages/AdminPanel"));
 const NotFound = lazy(() => import("./Pages/NotFound"));
 const Profile = lazy(() => import("./Pages/Profile"));
@@ -91,6 +92,21 @@ export const App: React.FC = () => {
           dispatch(setAuthError(err.message || "Failed to load user profile"));
         }
       } else {
+        // Check if an internal staff session exists via HttpOnly cookie
+        try {
+          const staffRes = await fetch(`${BACKEND_URL}/api/staff/me`, {
+            credentials: "include",
+          });
+          if (staffRes.ok) {
+            const staffData = await staffRes.json();
+            if (staffData.success && staffData.user) {
+              dispatch(setUser(staffData.user));
+              return;
+            }
+          }
+        } catch {
+          // No active staff cookie session
+        }
         dispatch(clearAuth());
       }
     });
@@ -181,6 +197,7 @@ export const App: React.FC = () => {
 
               {/* Public/Auth Page */}
               <Route path="/login" element={<Login />} />
+              <Route path="/staff-login" element={<StaffLogin />} />
               
               {/* Protected Administrator Route */}
               <Route 

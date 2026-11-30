@@ -27,10 +27,13 @@ import {
   QrCode,
   Smartphone,
   CheckCircle2,
-  Truck
+  Truck,
+  Printer,
+  Tag
 } from 'lucide-react';
 import { adminApi } from '../../Utils/adminApi';
 import { adminVerifyYoupiOrder, adminRefundYoupiOrder } from '../../features/checkout/services/youpiService';
+import { PrintModal } from './PrintModal';
 
 export const AdminOrdersTab = ({ 
   orders = [], 
@@ -48,6 +51,7 @@ export const AdminOrdersTab = ({
   // YouPI Refund Modal & Verify States
   const [refundModalOrder, setRefundModalOrder] = useState(null);
   const [refundModalVpa, setRefundModalVpa] = useState("");
+  const [printState, setPrintState] = useState(null);
   const [refundUtrInput, setRefundUtrInput] = useState("");
   const [refundReasonInput, setRefundReasonInput] = useState("Customer requested cancellation");
   const [isRefunding, setIsRefunding] = useState(false);
@@ -764,7 +768,34 @@ export const AdminOrdersTab = ({
                               </div>
                             </div>
 
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setPrintState({ mode: "delivery_tag", data: o })}
+                                className="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:text-black text-white text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer"
+                              >
+                                <Printer size={12} /> Print Delivery Tag
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setPrintState({
+                                  mode: "sticker",
+                                  data: {
+                                    items: (o.items || []).map((it) => {
+                                      const prod = products.find((p) => String(p.id) === String(it.productId || it.id));
+                                      return {
+                                        name: it.name || prod?.name,
+                                        newPrice: it.price || prod?.newPrice || 0,
+                                        oldPrice: prod?.oldPrice || Math.round((it.price || 0) * 1.25),
+                                        vendor: prod?.vendor || "RamCart Direct",
+                                      };
+                                    })
+                                  }
+                                })}
+                                className="px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                              >
+                                <Tag size={12} /> Print Sticker
+                              </button>
                               {!o.payment && (
                                 <button
                                   type="button"
@@ -1062,6 +1093,12 @@ export const AdminOrdersTab = ({
           </div>
         );
       })()}
+      <PrintModal
+        isOpen={Boolean(printState)}
+        onClose={() => setPrintState(null)}
+        mode={printState?.mode || "delivery_tag"}
+        data={printState?.data}
+      />
     </div>
   );
 };
