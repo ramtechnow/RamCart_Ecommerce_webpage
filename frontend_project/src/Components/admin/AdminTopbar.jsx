@@ -1,7 +1,16 @@
 import React, { useState, useContext } from 'react';
-import { User, Eye, Bell, CheckCheck, ShoppingBag, AlertCircle, X, ArrowRight, Sun, Moon, Menu, Trash2 } from 'lucide-react';
+import { User, Eye, Bell, CheckCheck, ShoppingBag, AlertCircle, X, ArrowRight, Sun, Moon, Menu, Trash2, LogOut, ChevronDown, ShieldCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { ThemeContext } from '../../Context/ThemeContext';
+import { useAuth } from '../../features/auth/hooks/useAuth';
+
+const ROLE_LABELS = {
+  admin: 'Super Admin',
+  sales_manager: 'Sales Manager',
+  purchase_entry: 'Purchase Entry',
+  hr: 'HR Manager',
+  reception: 'Reception'
+};
 
 export const AdminTopbar = ({ 
   adminUser, 
@@ -16,7 +25,15 @@ export const AdminTopbar = ({
 }) => {
   const navigate = useNavigate();
   const themeCtx = useContext(ThemeContext);
+  const { logoutUser } = useAuth();
   const [showNotifications, setShowNotifications] = useState(false);
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
+
+  const handleLogout = async () => {
+    setShowProfileMenu(false);
+    await logoutUser();
+    navigate('/staff-login');
+  };
 
   const unreadCount = notifications.filter(n => n.unread).length;
 
@@ -232,23 +249,65 @@ export const AdminTopbar = ({
           )}
         </div>
 
-        {/* Profile Capsule */}
+        {/* Profile Capsule & Logout Dropdown */}
         {(() => {
           const displayName = adminUser?.name || adminUser?.username || (adminUser?.email ? adminUser.email.split('@')[0] : 'Admin');
           const initial = displayName ? displayName.charAt(0).toUpperCase() : 'A';
+          const roleText = ROLE_LABELS[adminUser?.role] || (adminUser?.role === 'admin' ? 'Super Admin' : 'Staff');
           return (
-            <div className="flex items-center gap-2 pl-1 pr-2.5 sm:pr-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xs">
-              <div className="w-7 h-7 rounded-full bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center text-xs font-black shadow-xs shrink-0">
-                {initial}
-              </div>
-              <div className="hidden sm:flex flex-col min-w-0">
-                <span className="text-xs font-black text-zinc-900 dark:text-zinc-100 max-w-[110px] truncate leading-tight tracking-tight">
-                  {displayName}
-                </span>
-                <span className="text-[9px] font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400 leading-none mt-0.5">
-                  {isVendor ? "Verified Vendor" : (adminUser?.role === 'admin' ? 'Root Admin' : 'Admin')}
-                </span>
-              </div>
+            <div className="relative flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setShowProfileMenu((prev) => !prev)}
+                className="flex items-center gap-2 pl-1 pr-2.5 sm:pr-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 shadow-xs cursor-pointer transition-colors"
+                title="Account & Logout"
+              >
+                <div className="w-7 h-7 rounded-full bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center text-xs font-black shadow-xs shrink-0">
+                  {initial}
+                </div>
+                <div className="hidden sm:flex flex-col min-w-0 text-left">
+                  <span className="text-xs font-black text-zinc-900 dark:text-zinc-100 max-w-[110px] truncate leading-tight tracking-tight">
+                    {displayName}
+                  </span>
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400 leading-none mt-0.5">
+                    {roleText}
+                  </span>
+                </div>
+                <ChevronDown size={13} className="text-zinc-500 hidden sm:block" />
+              </button>
+
+              {/* Direct 1-click Logout Icon Button */}
+              <button
+                type="button"
+                onClick={handleLogout}
+                title="Sign Out"
+                aria-label="Sign Out"
+                className="w-9 h-9 rounded-full flex items-center justify-center bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30 transition-colors cursor-pointer shrink-0"
+              >
+                <LogOut size={15} />
+              </button>
+
+              {showProfileMenu && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setShowProfileMenu(false)} />
+                  <div className="absolute right-0 top-[calc(100%+8px)] w-60 bg-white dark:bg-[#121214] border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-2xl p-3 z-50 space-y-2">
+                    <div className="px-2 py-1.5 border-b border-zinc-200 dark:border-zinc-800">
+                      <div className="text-xs font-black text-zinc-900 dark:text-zinc-100 truncate">{displayName}</div>
+                      <div className="text-[11px] text-zinc-500 truncate">{adminUser?.email || adminUser?.username || 'Active Session'}</div>
+                      <div className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 text-[10px] font-bold">
+                        <ShieldCheck size={11} /> Logged In • {roleText}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 cursor-pointer border-none bg-transparent transition-colors"
+                    >
+                      <LogOut size={14} /> Sign Out of Console
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
           );
         })()}

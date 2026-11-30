@@ -120,13 +120,13 @@ export const AdminSidebar = ({
   const allMenuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'orders', label: 'Orders & Print', icon: ShoppingCart, count: ordersCount },
-    { id: 'list', label: 'Catalog', icon: ShoppingBag, count: productsCount },
-    { id: 'add', label: 'Add Product', icon: PlusCircle },
-    { id: 'stock-in', label: 'Stock In (LR/PE)', icon: PackagePlus },
+    { id: 'staff', label: 'Staff & HR (Logins)', icon: UserCog },
+    { id: 'stock-in', label: 'Stock In (LR / Bill)', icon: PackagePlus },
     { id: 'agency-return', label: 'Agency Return', icon: RotateCcw },
     { id: 'agencies', label: 'Agencies', icon: Building2 },
     { id: 'profit', label: 'Profit & GST', icon: TrendingUp },
-    { id: 'staff', label: 'Staff & HR', icon: UserCog },
+    { id: 'list', label: 'Catalog', icon: ShoppingBag, count: productsCount },
+    { id: 'add', label: 'Add Product (Master)', icon: PlusCircle },
     { id: 'users', label: 'Customers List', icon: Users, count: usersCount },
     { id: 'marketing', label: 'CRM & Marketing', icon: Send },
     { id: 'coupons', label: 'Coupons', icon: Tag, count: couponsCount },
@@ -183,8 +183,11 @@ export const AdminSidebar = ({
           {/* Mobile Drawer Close Button */}
           <button
             type="button"
-            onClick={onCloseMobile}
-            className="md:hidden w-8 h-8 rounded-lg flex items-center justify-center text-zinc-500 hover:text-black dark:text-zinc-400 dark:hover:text-white bg-zinc-100 dark:bg-zinc-800 cursor-pointer border-none transition-colors"
+            onClick={(e) => {
+              e.stopPropagation();
+              onCloseMobile();
+            }}
+            className="lg:hidden relative z-50 w-9 h-9 rounded-lg flex items-center justify-center text-zinc-700 hover:text-black dark:text-zinc-300 dark:hover:text-white bg-zinc-200 dark:bg-zinc-800 cursor-pointer border-none transition-colors shrink-0"
             aria-label="Close Sidebar"
           >
             <X size={18} />

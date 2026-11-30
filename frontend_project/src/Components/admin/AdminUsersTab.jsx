@@ -177,7 +177,6 @@ export const AdminUsersTab = ({
         >
           <option value="all">All Roles</option>
           <option value="admin">Super Admin</option>
-          <option value="vendor">Store Vendors</option>
           <option value="customer">Standard Customer</option>
         </select>
 
@@ -202,6 +201,15 @@ export const AdminUsersTab = ({
             Clear Filters
           </button>
         )}
+      </div>
+
+      {/* Helpful pointer to Staff & HR tab for Employee ID/Password creation */}
+      <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-xs text-amber-900 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2">
+        <span>
+          <strong>Looking to create Employee User ID &amp; Password?</strong> Use the{" "}
+          <strong>Staff &amp; HR (Logins)</strong> tab in the left sidebar (top #3) to create staff accounts for{" "}
+          <code>/staff-login</code>.
+        </span>
       </div>
 
       {/* Users Card Bento Grid */}

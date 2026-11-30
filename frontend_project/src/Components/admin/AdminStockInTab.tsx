@@ -21,6 +21,18 @@ export const AdminStockInTab: React.FC<AdminStockInTabProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [stickerData, setStickerData] = useState<any>(null);
 
+  // Quick Create Product Modal inside Stock In (Unified Purchase + Master flow)
+  const [showQuickProduct, setShowQuickProduct] = useState(false);
+  const [quickProd, setQuickProd] = useState({
+    name: "",
+    category: "women",
+    new_price: "",
+    old_price: "",
+    purchase_price: "",
+    image: "https://ecommerce-website-dfd55.web.app/placeholder.png",
+  });
+  const [creatingProd, setCreatingProd] = useState(false);
+
   const [lrNumber, setLrNumber] = useState("");
   const [transportName, setTransportName] = useState("");
   const [packagesCount, setPackagesCount] = useState("1");
@@ -73,6 +85,61 @@ export const AdminStockInTab: React.FC<AdminStockInTabProps> = ({
       }
     }
     setItems(next);
+  };
+
+  const handleQuickCreateProduct = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!quickProd.name.trim() || !quickProd.new_price) {
+      showToast("Product name and selling price are required.", "error");
+      return;
+    }
+    setCreatingProd(true);
+    try {
+      const selectedAgency = agencies.find((a) => a._id === agencyId);
+      const res = await authFetch(`${BACKEND_URL}/addproduct`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: quickProd.name.trim(),
+          category: quickProd.category,
+          new_price: Number(quickProd.new_price),
+          old_price: Number(quickProd.old_price) || Math.round(Number(quickProd.new_price) * 1.25),
+          purchase_price: Number(quickProd.purchase_price) || 0,
+          image: quickProd.image,
+          stockCount: 0, // Stock will be added when Purchase Entry is confirmed
+          vendor: selectedAgency ? selectedAgency.name : "RamCart Direct",
+        }),
+      });
+      const data = await res.json();
+      if (!data.success && !data.product) throw new Error(data.error || "Failed to create product");
+      const createdId = String(data.product?.id || "");
+      showToast(`Product "${quickProd.name}" created! Now enter Qty in the Purchase Entry row.`, "success");
+      await onRefreshProducts();
+      if (createdId) {
+        setItems((prev) => [
+          ...prev,
+          {
+            productId: createdId,
+            qty: "10",
+            purchasePrice: quickProd.purchase_price || "",
+            sellingPrice: quickProd.new_price,
+          },
+        ]);
+      }
+      setQuickProd({
+        name: "",
+        category: "women",
+        new_price: "",
+        old_price: "",
+        purchase_price: "",
+        image: "https://ecommerce-website-dfd55.web.app/placeholder.png",
+      });
+      setShowQuickProduct(false);
+    } catch (err: any) {
+      showToast(err.message || "Failed to create product", "error");
+    } finally {
+      setCreatingProd(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -145,7 +212,8 @@ export const AdminStockInTab: React.FC<AdminStockInTabProps> = ({
           <PackagePlus className="w-5 h-5 text-accent-primary" /> LR Receipt &amp; Purchase Entry (Stock In)
         </h2>
         <p className="text-xs text-text-secondary mt-0.5">
-          SS Retail workflow: Enter LR Receipt details + Agency Invoice items to automatically update inventory &amp; purchase price.
+          <strong>Add Product (Master)</strong> = creates catalog listing (5 photos, sizes, colors).{" "}
+          <strong>Stock In (LR/Bill)</strong> = records transport LR #, supplier bill, qty &amp; purchase cost to add stock.
         </p>
       </div>
 
@@ -219,13 +287,22 @@ export const AdminStockInTab: React.FC<AdminStockInTabProps> = ({
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase text-text-secondary">Items Received</span>
-            <button
-              type="button"
-              onClick={addItemRow}
-              className="text-xs font-bold text-accent-primary flex items-center gap-1 hover:underline"
-            >
-              <Plus className="w-3.5 h-3.5" /> Add Row
-            </button>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setShowQuickProduct(true)}
+                className="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 flex items-center gap-1"
+              >
+                <Plus className="w-3.5 h-3.5" /> New Product (If Not in Catalog)
+              </button>
+              <button
+                type="button"
+                onClick={addItemRow}
+                className="text-xs font-bold text-accent-primary flex items-center gap-1 hover:underline"
+              >
+                <Plus className="w-3.5 h-3.5" /> Add Row
+              </button>
+            </div>
           </div>
           {items.map((row, idx) => (
             <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-bg-primary p-2.5 rounded-xl border border-border-subtle">
@@ -340,6 +417,58 @@ export const AdminStockInTab: React.FC<AdminStockInTabProps> = ({
         mode="sticker"
         data={stickerData}
       />
+
+      {showQuickProduct && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <form onSubmit={handleQuickCreateProduct} className="bg-bg-surface border border-border-subtle rounded-2xl p-6 w-full max-w-md space-y-4">
+            <h3 className="text-lg font-bold text-text-primary">Quick Create New Product</h3>
+            <p className="text-xs text-text-secondary">
+              Create a new product from this supplier bill. You can add 5 photos &amp; sizes later in Catalog.
+            </p>
+            <input
+              required
+              placeholder="Product Title (e.g. Surat Kanjivaram Silk Saree)"
+              value={quickProd.name}
+              onChange={(e) => setQuickProd({ ...quickProd, name: e.target.value })}
+              className="w-full px-3 py-2 rounded-xl bg-bg-primary border border-border-subtle text-sm text-text-primary"
+            />
+            <select
+              value={quickProd.category}
+              onChange={(e) => setQuickProd({ ...quickProd, category: e.target.value })}
+              className="w-full px-3 py-2 rounded-xl bg-bg-primary border border-border-subtle text-sm text-text-primary"
+            >
+              <option value="women">Women</option>
+              <option value="men">Men</option>
+              <option value="kids">Kids</option>
+            </select>
+            <div className="grid grid-cols-2 gap-3">
+              <input
+                type="number"
+                placeholder="Purchase Price (₹)"
+                value={quickProd.purchase_price}
+                onChange={(e) => setQuickProd({ ...quickProd, purchase_price: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl bg-bg-primary border border-border-subtle text-sm text-text-primary"
+              />
+              <input
+                required
+                type="number"
+                placeholder="Selling Price (₹)"
+                value={quickProd.new_price}
+                onChange={(e) => setQuickProd({ ...quickProd, new_price: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl bg-bg-primary border border-border-subtle text-sm text-text-primary"
+              />
+            </div>
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setShowQuickProduct(false)} className="px-4 py-2 rounded-xl border border-border-subtle text-xs font-semibold text-text-secondary">
+                Cancel
+              </button>
+              <button type="submit" disabled={creatingProd} className="px-4 py-2 rounded-xl bg-accent-primary text-white text-xs font-bold">
+                {creatingProd ? "Creating..." : "Create & Add to Entry"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 };
