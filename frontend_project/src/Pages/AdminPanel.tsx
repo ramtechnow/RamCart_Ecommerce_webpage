@@ -71,6 +71,7 @@ export const AdminPanel: React.FC = () => {
   }, [queryTab, userRole, activeTab]);
 
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
 
   // 3. Database State
   const [products, setProducts] = useState<any[]>([]);
@@ -466,7 +467,13 @@ export const AdminPanel: React.FC = () => {
         bannersCount={banners.length}
         userRole={userRole}
         isMobileOpen={mobileSidebarOpen}
-        onCloseMobile={() => setMobileSidebarOpen(false)}
+        isDesktopOpen={desktopSidebarOpen}
+        onCloseMobile={() => {
+          setMobileSidebarOpen(false);
+          if (typeof window !== 'undefined' && window.innerWidth > 768) {
+            setDesktopSidebarOpen(false);
+          }
+        }}
       />
 
       {/* Primary Content Viewport */}
@@ -480,7 +487,14 @@ export const AdminPanel: React.FC = () => {
           onMarkSingleRead={handleMarkSingleNotificationRead}
           onClearAll={handleClearAllNotifications}
           onProcessOrder={handleProcessOrder}
-          onToggleMobileSidebar={() => setMobileSidebarOpen(prev => !prev)}
+          isSidebarOpen={desktopSidebarOpen}
+          onToggleMobileSidebar={() => {
+            if (typeof window !== 'undefined' && window.innerWidth <= 768) {
+              setMobileSidebarOpen(prev => !prev);
+            } else {
+              setDesktopSidebarOpen(prev => !prev);
+            }
+          }}
           isVendor={false}
           onRestock={handleVendorRestock}
         />

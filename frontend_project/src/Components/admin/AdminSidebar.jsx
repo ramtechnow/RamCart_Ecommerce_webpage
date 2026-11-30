@@ -50,6 +50,7 @@ export const AdminSidebar = ({
   bannersCount = 0,
   userRole = "admin",
   isMobileOpen = false,
+  isDesktopOpen = true,
   onCloseMobile = () => {}
 }) => {
   const { user, logoutUser } = useAuth();
@@ -152,7 +153,7 @@ export const AdminSidebar = ({
 
       {/* ─── Admin Sidebar ─────────────────────────────────────── */}
       <aside 
-        className={`admin-sidebar ${isMobileOpen ? 'mobile-open' : ''}`}
+        className={`admin-sidebar ${isMobileOpen ? 'mobile-open' : ''} ${!isDesktopOpen ? 'desktop-closed' : ''}`}
         aria-label="Admin navigation"
       >
         {/* ─── Brand Header ─────────────────────────────────────── */}
@@ -180,17 +181,18 @@ export const AdminSidebar = ({
             </div>
           </div>
 
-          {/* Mobile Drawer Close Button */}
+          {/* Drawer Close Button (Mobile & Laptop) */}
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               onCloseMobile();
             }}
-            className="lg:hidden relative z-50 w-9 h-9 rounded-lg flex items-center justify-center text-zinc-700 hover:text-black dark:text-zinc-300 dark:hover:text-white bg-zinc-200 dark:bg-zinc-800 cursor-pointer border-none transition-colors shrink-0"
+            className="relative z-50 w-8 h-8 rounded-lg flex items-center justify-center text-zinc-800 hover:text-black dark:text-zinc-200 dark:hover:text-white bg-zinc-200 dark:bg-zinc-800 cursor-pointer border-none transition-colors shrink-0"
             aria-label="Close Sidebar"
+            title="Close Sidebar"
           >
-            <X size={18} />
+            <X size={16} />
           </button>
         </div>
 

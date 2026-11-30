@@ -103,21 +103,21 @@ export const AdminAgencyReturnTab: React.FC<AdminAgencyReturnTabProps> = ({
     <div className="space-y-6">
       <div>
         <h2 className="text-xl font-bold text-text-primary flex items-center gap-2">
-          <RotateCcw className="w-5 h-5 text-accent-primary" /> Agency Stock Return (Internal)
+          <RotateCcw className="w-5 h-5 text-text-primary" /> Agency Stock Return (Internal)
         </h2>
         <p className="text-xs text-text-secondary mt-0.5">
           Select an agency to view unsold stock, deduct return quantities, and print an official Return Note bill.
         </p>
       </div>
 
-      <div className="bg-bg-surface border border-border-subtle rounded-2xl p-5 space-y-4">
+      <div className="bg-bg-secondary border border-border rounded-2xl p-5 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-bold text-text-secondary mb-1">Select Agency</label>
             <select
               value={selectedAgencyId}
               onChange={(e) => handleSelectAgency(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-bg-primary border border-border-subtle text-sm text-text-primary"
+              className="w-full px-3 py-2 rounded-xl bg-bg-primary border border-border text-sm text-text-primary"
             >
               <option value="">-- Choose Agency --</option>
               {agencies.map((a) => (
@@ -132,13 +132,13 @@ export const AdminAgencyReturnTab: React.FC<AdminAgencyReturnTabProps> = ({
             <input
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-bg-primary border border-border-subtle text-sm text-text-primary"
+              className="w-full px-3 py-2 rounded-xl bg-bg-primary border border-border text-sm text-text-primary"
             />
           </div>
         </div>
 
         {loadingStock ? (
-          <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-accent-primary" /></div>
+          <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-text-primary" /></div>
         ) : selectedAgencyId && unsoldProducts.length === 0 ? (
           <p className="text-xs text-text-secondary py-4">No unsold stock found linked to this agency.</p>
         ) : unsoldProducts.length > 0 && (
@@ -146,7 +146,7 @@ export const AdminAgencyReturnTab: React.FC<AdminAgencyReturnTabProps> = ({
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
                 <thead>
-                  <tr className="border-b border-border-subtle text-text-secondary">
+                  <tr className="border-b border-border text-text-secondary">
                     <th className="py-2 pr-3">Product</th>
                     <th className="py-2 pr-3">Available Stock</th>
                     <th className="py-2 pr-3">Purchase Rate</th>
@@ -155,7 +155,7 @@ export const AdminAgencyReturnTab: React.FC<AdminAgencyReturnTabProps> = ({
                 </thead>
                 <tbody>
                   {unsoldProducts.map((p) => (
-                    <tr key={p.id} className="border-b border-border-subtle/50">
+                    <tr key={p.id} className="border-b border-border/50">
                       <td className="py-2.5 pr-3 font-semibold text-text-primary">{p.name}</td>
                       <td className="py-2.5 pr-3 font-bold">{p.stockCount} pcs</td>
                       <td className="py-2.5 pr-3">₹{Number(p.purchase_price || p.new_price || 0).toLocaleString("en-IN")}</td>
@@ -167,7 +167,7 @@ export const AdminAgencyReturnTab: React.FC<AdminAgencyReturnTabProps> = ({
                           placeholder="0"
                           value={returnQtyMap[p.id] || ""}
                           onChange={(e) => setReturnQtyMap({ ...returnQtyMap, [p.id]: e.target.value })}
-                          className="w-24 px-2.5 py-1.5 rounded-lg bg-bg-primary border border-border-subtle text-xs text-text-primary"
+                          className="w-24 px-2.5 py-1.5 rounded-lg bg-bg-primary border border-border text-xs text-text-primary"
                         />
                       </td>
                     </tr>
@@ -180,7 +180,7 @@ export const AdminAgencyReturnTab: React.FC<AdminAgencyReturnTabProps> = ({
                 type="button"
                 disabled={submitting}
                 onClick={handleConfirmReturn}
-                className="px-5 py-2.5 rounded-xl bg-accent-primary text-white text-xs font-bold flex items-center gap-2"
+                className="px-5 py-2.5 rounded-xl bg-black text-white dark:bg-white dark:text-black text-xs font-bold flex items-center gap-2"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 {submitting ? "Processing..." : "Confirm Return & Generate Print Bill"}
@@ -190,7 +190,7 @@ export const AdminAgencyReturnTab: React.FC<AdminAgencyReturnTabProps> = ({
         )}
       </div>
 
-      <div className="bg-bg-surface border border-border-subtle rounded-2xl p-5">
+      <div className="bg-bg-secondary border border-border rounded-2xl p-5">
         <h3 className="text-sm font-bold text-text-primary mb-3">Agency Return History</h3>
         {returnsHistory.length === 0 ? (
           <p className="text-xs text-text-secondary">No agency returns recorded yet.</p>
@@ -198,7 +198,7 @@ export const AdminAgencyReturnTab: React.FC<AdminAgencyReturnTabProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
               <thead>
-                <tr className="border-b border-border-subtle text-text-secondary">
+                <tr className="border-b border-border text-text-secondary">
                   <th className="py-2 pr-3">Return #</th>
                   <th className="py-2 pr-3">Agency</th>
                   <th className="py-2 pr-3">Value</th>
@@ -209,7 +209,7 @@ export const AdminAgencyReturnTab: React.FC<AdminAgencyReturnTabProps> = ({
               </thead>
               <tbody>
                 {returnsHistory.map((r) => (
-                  <tr key={r._id} className="border-b border-border-subtle/50">
+                  <tr key={r._id} className="border-b border-border/50">
                     <td className="py-2.5 pr-3 font-bold text-text-primary">{r.returnNumber}</td>
                     <td className="py-2.5 pr-3">{r.agencyName}</td>
                     <td className="py-2.5 pr-3 font-bold">₹{Number(r.totalValue || 0).toLocaleString("en-IN")}</td>
@@ -219,7 +219,7 @@ export const AdminAgencyReturnTab: React.FC<AdminAgencyReturnTabProps> = ({
                       <button
                         type="button"
                         onClick={() => setPrintNoteData(r)}
-                        className="px-2.5 py-1 rounded-lg bg-accent-primary/10 text-accent-primary font-bold flex items-center gap-1"
+                        className="px-2.5 py-1 rounded-lg bg-bg-tertiary text-text-primary font-bold flex items-center gap-1"
                       >
                         <Printer className="w-3 h-3" /> Print Note
                       </button>

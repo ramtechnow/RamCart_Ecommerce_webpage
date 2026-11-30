@@ -35,14 +35,14 @@ export const PrintModal: React.FC<PrintModalProps> = ({ isOpen, onClose, mode, d
     const items = Array.isArray(data.items) ? data.items : [data];
     return (
       <div className="space-y-4">
-        <div className="flex items-center justify-between bg-bg-primary p-3 rounded-xl border border-border-subtle no-print">
+        <div className="flex items-center justify-between bg-bg-primary p-3 rounded-xl border border-border no-print">
           <span className="text-xs font-semibold text-text-secondary">Sticker Version:</span>
           <div className="flex gap-2">
             <button
               type="button"
               onClick={() => setWithDiscount(true)}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-                withDiscount ? "bg-accent-primary text-white" : "bg-bg-surface text-text-secondary border border-border-subtle"
+                withDiscount ? "bg-black text-white dark:bg-white dark:text-black" : "bg-bg-secondary text-text-secondary border border-border"
               }`}
             >
               With Discount (MRP + Offer)
@@ -51,7 +51,7 @@ export const PrintModal: React.FC<PrintModalProps> = ({ isOpen, onClose, mode, d
               type="button"
               onClick={() => setWithDiscount(false)}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-                !withDiscount ? "bg-accent-primary text-white" : "bg-bg-surface text-text-secondary border border-border-subtle"
+                !withDiscount ? "bg-black text-white dark:bg-white dark:text-black" : "bg-bg-secondary text-text-secondary border border-border"
               }`}
             >
               Without Discount
@@ -251,12 +251,12 @@ export const PrintModal: React.FC<PrintModalProps> = ({ isOpen, onClose, mode, d
           .no-print { display: none !important; }
         }
       `}</style>
-      <div className="bg-bg-surface border border-border-subtle rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
-        <div className="flex items-center justify-between pb-4 mb-4 border-b border-border-subtle no-print">
+      <div className="bg-bg-secondary border border-border rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+        <div className="flex items-center justify-between pb-4 mb-4 border-b border-border no-print">
           <div className="flex items-center gap-2">
-            {mode === "sticker" && <Tag className="w-5 h-5 text-accent-primary" />}
-            {mode === "delivery_tag" && <Package className="w-5 h-5 text-accent-primary" />}
-            {mode === "return_note" && <FileText className="w-5 h-5 text-accent-primary" />}
+            {mode === "sticker" && <Tag className="w-5 h-5 text-text-primary" />}
+            {mode === "delivery_tag" && <Package className="w-5 h-5 text-text-primary" />}
+            {mode === "return_note" && <FileText className="w-5 h-5 text-text-primary" />}
             <h3 className="text-lg font-bold text-text-primary">
               {mode === "sticker" && "Print Price Sticker (Internal)"}
               {mode === "delivery_tag" && "Print Delivery Tag (Internal)"}
@@ -267,7 +267,7 @@ export const PrintModal: React.FC<PrintModalProps> = ({ isOpen, onClose, mode, d
             <button
               type="button"
               onClick={handlePrint}
-              className="px-4 py-2 rounded-xl bg-accent-primary text-white text-xs font-bold flex items-center gap-1.5 hover:opacity-95"
+              className="px-4 py-2 rounded-xl bg-black text-white dark:bg-white dark:text-black text-xs font-bold flex items-center gap-1.5 hover:opacity-95"
             >
               <Printer className="w-4 h-4" /> Print / Save PDF
             </button>

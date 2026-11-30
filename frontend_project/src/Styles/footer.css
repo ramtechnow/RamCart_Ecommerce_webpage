@@ -4,10 +4,53 @@
    ============================================================ */
 
 .footer-container {
-  background-color: var(--bg-secondary);
-  border-top: 1px solid var(--border-color);
+  background-color: #f8fafc;
+  color: #09090b;
+  border-top: 1px solid #e4e4e7;
   padding: var(--space-10) 0 var(--space-6) 0;
-  transition: background-color 0.3s ease, border-color 0.3s ease;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+.dark .footer-container,
+.dark-theme .footer-container {
+  background-color: #09090b;
+  color: #ffffff;
+  border-top-color: #27272a;
+}
+
+.footer-container .footer-brand-description,
+.footer-container .footer-links-list li,
+.footer-container .footer-links-list li a,
+.footer-container .footer-contact-item,
+.footer-container .footer-copyright,
+.footer-container .footer-payment-logos {
+  color: #18181b;
+}
+
+.dark .footer-container .footer-brand-description,
+.dark-theme .footer-container .footer-brand-description,
+.dark .footer-container .footer-links-list li,
+.dark-theme .footer-container .footer-links-list li,
+.dark .footer-container .footer-links-list li a,
+.dark-theme .footer-container .footer-links-list li a,
+.dark .footer-container .footer-contact-item,
+.dark-theme .footer-container .footer-contact-item,
+.dark .footer-container .footer-copyright,
+.dark-theme .footer-container .footer-copyright,
+.dark .footer-container .footer-payment-logos,
+.dark-theme .footer-container .footer-payment-logos {
+  color: #e4e4e7;
+}
+
+.footer-staff-link {
+  font-weight: 700;
+  text-decoration: underline;
+  color: #09090b;
+}
+
+.dark .footer-staff-link,
+.dark-theme .footer-staff-link {
+  color: #ffffff;
 }
 
 /* Stack footer columns nicely on mobile, add bottom padding to avoid overlapping bottom nav capsule */

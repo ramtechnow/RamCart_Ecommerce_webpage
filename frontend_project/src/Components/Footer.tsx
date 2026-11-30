@@ -48,6 +48,7 @@ export const Footer: React.FC = () => {
               <li><Link to="/orders">Track Orders</Link></li>
               <li><Link to="/cart">Shopping Bag</Link></li>
               <li><Link to="/wishlist">Saved Wishlist</Link></li>
+              <li><Link to="/staff-login">Staff Login</Link></li>
             </ul>
           </div>
 
@@ -84,7 +85,10 @@ export const Footer: React.FC = () => {
         {/* Bottom Bar */}
         <div className="footer-bottom-bar">
           <span className="footer-copyright">
-            &copy; {new Date().getFullYear()} RamCart. All rights reserved.
+            &copy; {new Date().getFullYear()} RamCart. All rights reserved. &bull;{" "}
+            <Link to="/staff-login" className="footer-staff-link">
+              RamCart Staff Login
+            </Link>
           </span>
           <div className="footer-payment-logos" aria-label="Accepted payment options">
             <CreditCard size={18} />

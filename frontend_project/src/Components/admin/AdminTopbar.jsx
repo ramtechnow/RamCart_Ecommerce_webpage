@@ -20,6 +20,7 @@ export const AdminTopbar = ({
   onClearAll,
   onProcessOrder,
   onToggleMobileSidebar,
+  isSidebarOpen = true,
   isVendor = false,
   onRestock
 }) => {
@@ -41,13 +42,13 @@ export const AdminTopbar = ({
     <header className="admin-topbar sticky top-0 z-50 flex items-center justify-between px-4 sm:px-6 w-full h-16 bg-white dark:bg-[#121214] border-b border-zinc-200 dark:border-zinc-800 transition-colors duration-200">
       {/* Left — Console Identity & Mobile Menu Toggle */}
       <div className="flex items-center gap-3 flex-1">
-        {/* Mobile Hamburger Button */}
+        {/* Sidebar Menu Toggle Button (Always on Mobile, and on Laptop when collapsed) */}
         <button
           type="button"
           onClick={onToggleMobileSidebar}
-          aria-label="Open Admin Navigation Menu"
-          title="Open Menu"
-          className="md:hidden w-9 h-9 rounded-xl flex items-center justify-center border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors cursor-pointer shadow-xs shrink-0"
+          aria-label="Toggle Admin Navigation Menu"
+          title={isSidebarOpen ? "Toggle Menu" : "Open Sidebar Menu"}
+          className={`${isSidebarOpen ? 'md:hidden' : 'flex'} w-9 h-9 rounded-xl flex items-center justify-center border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors cursor-pointer shadow-xs shrink-0`}
         >
           <Menu size={18} />
         </button>

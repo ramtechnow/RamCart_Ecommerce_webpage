@@ -209,7 +209,7 @@ export const AdminStockInTab: React.FC<AdminStockInTabProps> = ({
     <div className="space-y-6">
       <div>
         <h2 className="text-xl font-bold text-text-primary flex items-center gap-2">
-          <PackagePlus className="w-5 h-5 text-accent-primary" /> LR Receipt &amp; Purchase Entry (Stock In)
+          <PackagePlus className="w-5 h-5 text-text-primary" /> LR Receipt &amp; Purchase Entry (Stock In)
         </h2>
         <p className="text-xs text-text-secondary mt-0.5">
           <strong>Add Product (Master)</strong> = creates catalog listing (5 photos, sizes, colors).{" "}
@@ -217,7 +217,7 @@ export const AdminStockInTab: React.FC<AdminStockInTabProps> = ({
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="bg-bg-surface border border-border-subtle rounded-2xl p-5 space-y-5">
+      <form onSubmit={handleSubmit} className="bg-bg-secondary border border-border rounded-2xl p-5 space-y-5">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label className="block text-xs font-bold text-text-secondary mb-1">LR Number *</label>
@@ -226,7 +226,7 @@ export const AdminStockInTab: React.FC<AdminStockInTabProps> = ({
               placeholder="e.g. LR-984512"
               value={lrNumber}
               onChange={(e) => setLrNumber(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-bg-primary border border-border-subtle text-sm text-text-primary"
+              className="w-full px-3 py-2 rounded-xl bg-bg-primary border border-border text-sm text-text-primary"
             />
           </div>
           <div>
@@ -235,7 +235,7 @@ export const AdminStockInTab: React.FC<AdminStockInTabProps> = ({
               placeholder="e.g. KPN / ARC Parcel"
               value={transportName}
               onChange={(e) => setTransportName(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-bg-primary border border-border-subtle text-sm text-text-primary"
+              className="w-full px-3 py-2 rounded-xl bg-bg-primary border border-border text-sm text-text-primary"
             />
           </div>
           <div>
@@ -245,7 +245,7 @@ export const AdminStockInTab: React.FC<AdminStockInTabProps> = ({
               min="1"
               value={packagesCount}
               onChange={(e) => setPackagesCount(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-bg-primary border border-border-subtle text-sm text-text-primary"
+              className="w-full px-3 py-2 rounded-xl bg-bg-primary border border-border text-sm text-text-primary"
             />
           </div>
           <div>
@@ -253,7 +253,7 @@ export const AdminStockInTab: React.FC<AdminStockInTabProps> = ({
             <select
               value={agencyId}
               onChange={(e) => setAgencyId(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-bg-primary border border-border-subtle text-sm text-text-primary"
+              className="w-full px-3 py-2 rounded-xl bg-bg-primary border border-border text-sm text-text-primary"
             >
               <option value="">-- Select Agency --</option>
               {agencies.map((a) => (
@@ -269,7 +269,7 @@ export const AdminStockInTab: React.FC<AdminStockInTabProps> = ({
               placeholder="e.g. INV-2026-44"
               value={invoiceNumber}
               onChange={(e) => setInvoiceNumber(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-bg-primary border border-border-subtle text-sm text-text-primary"
+              className="w-full px-3 py-2 rounded-xl bg-bg-primary border border-border text-sm text-text-primary"
             />
           </div>
           <div>
@@ -279,7 +279,7 @@ export const AdminStockInTab: React.FC<AdminStockInTabProps> = ({
               min="0"
               value={transportCost}
               onChange={(e) => setTransportCost(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-bg-primary border border-border-subtle text-sm text-text-primary"
+              className="w-full px-3 py-2 rounded-xl bg-bg-primary border border-border text-sm text-text-primary"
             />
           </div>
         </div>
@@ -298,18 +298,18 @@ export const AdminStockInTab: React.FC<AdminStockInTabProps> = ({
               <button
                 type="button"
                 onClick={addItemRow}
-                className="text-xs font-bold text-accent-primary flex items-center gap-1 hover:underline"
+                className="text-xs font-bold text-text-primary flex items-center gap-1 hover:underline"
               >
                 <Plus className="w-3.5 h-3.5" /> Add Row
               </button>
             </div>
           </div>
           {items.map((row, idx) => (
-            <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-bg-primary p-2.5 rounded-xl border border-border-subtle">
+            <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-bg-primary p-2.5 rounded-xl border border-border">
               <select
                 value={row.productId}
                 onChange={(e) => updateItemRow(idx, "productId", e.target.value)}
-                className="sm:col-span-5 px-2.5 py-2 rounded-lg bg-bg-surface border border-border-subtle text-xs text-text-primary"
+                className="sm:col-span-5 px-2.5 py-2 rounded-lg bg-bg-secondary border border-border text-xs text-text-primary"
               >
                 <option value="">Select Product...</option>
                 {products.map((p) => (
@@ -324,7 +324,7 @@ export const AdminStockInTab: React.FC<AdminStockInTabProps> = ({
                 placeholder="Qty"
                 value={row.qty}
                 onChange={(e) => updateItemRow(idx, "qty", e.target.value)}
-                className="sm:col-span-2 px-2.5 py-2 rounded-lg bg-bg-surface border border-border-subtle text-xs text-text-primary"
+                className="sm:col-span-2 px-2.5 py-2 rounded-lg bg-bg-secondary border border-border text-xs text-text-primary"
               />
               <input
                 type="number"
@@ -332,7 +332,7 @@ export const AdminStockInTab: React.FC<AdminStockInTabProps> = ({
                 placeholder="Purchase ₹"
                 value={row.purchasePrice}
                 onChange={(e) => updateItemRow(idx, "purchasePrice", e.target.value)}
-                className="sm:col-span-2 px-2.5 py-2 rounded-lg bg-bg-surface border border-border-subtle text-xs text-text-primary"
+                className="sm:col-span-2 px-2.5 py-2 rounded-lg bg-bg-secondary border border-border text-xs text-text-primary"
               />
               <input
                 type="number"
@@ -340,7 +340,7 @@ export const AdminStockInTab: React.FC<AdminStockInTabProps> = ({
                 placeholder="Selling ₹"
                 value={row.sellingPrice}
                 onChange={(e) => updateItemRow(idx, "sellingPrice", e.target.value)}
-                className="sm:col-span-2 px-2.5 py-2 rounded-lg bg-bg-surface border border-border-subtle text-xs text-text-primary"
+                className="sm:col-span-2 px-2.5 py-2 rounded-lg bg-bg-secondary border border-border text-xs text-text-primary"
               />
               <button
                 type="button"
@@ -357,7 +357,7 @@ export const AdminStockInTab: React.FC<AdminStockInTabProps> = ({
           <button
             type="submit"
             disabled={submitting}
-            className="px-5 py-2.5 rounded-xl bg-accent-primary text-white text-xs font-bold flex items-center gap-2"
+            className="px-5 py-2.5 rounded-xl bg-black text-white dark:bg-white dark:text-black text-xs font-bold flex items-center gap-2"
           >
             <Truck className="w-4 h-4" />
             {submitting ? "Updating Stock..." : "Confirm Purchase Entry & Add Stock"}
@@ -365,17 +365,17 @@ export const AdminStockInTab: React.FC<AdminStockInTabProps> = ({
         </div>
       </form>
 
-      <div className="bg-bg-surface border border-border-subtle rounded-2xl p-5">
+      <div className="bg-bg-secondary border border-border rounded-2xl p-5">
         <h3 className="text-sm font-bold text-text-primary mb-3">Recent Purchase Entries</h3>
         {loading ? (
-          <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-accent-primary" /></div>
+          <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-text-primary" /></div>
         ) : entries.length === 0 ? (
           <p className="text-xs text-text-secondary">No purchase entries recorded yet.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
               <thead>
-                <tr className="border-b border-border-subtle text-text-secondary">
+                <tr className="border-b border-border text-text-secondary">
                   <th className="py-2 pr-3">Entry #</th>
                   <th className="py-2 pr-3">LR #</th>
                   <th className="py-2 pr-3">Agency</th>
@@ -387,7 +387,7 @@ export const AdminStockInTab: React.FC<AdminStockInTabProps> = ({
               </thead>
               <tbody>
                 {entries.map((ent) => (
-                  <tr key={ent._id} className="border-b border-border-subtle/50">
+                  <tr key={ent._id} className="border-b border-border/50">
                     <td className="py-2.5 pr-3 font-bold text-text-primary">{ent.entryNumber}</td>
                     <td className="py-2.5 pr-3">{ent.lrNumber}</td>
                     <td className="py-2.5 pr-3">{ent.agencyName}</td>
@@ -398,7 +398,7 @@ export const AdminStockInTab: React.FC<AdminStockInTabProps> = ({
                       <button
                         type="button"
                         onClick={() => openBatchStickers(ent)}
-                        className="px-2.5 py-1 rounded-lg bg-accent-primary/10 text-accent-primary font-bold flex items-center gap-1 hover:bg-accent-primary/20"
+                        className="px-2.5 py-1 rounded-lg bg-bg-tertiary text-text-primary font-bold flex items-center gap-1 hover:bg-bg-tertiary"
                       >
                         <Tag className="w-3 h-3" /> Print Stickers
                       </button>
@@ -420,7 +420,7 @@ export const AdminStockInTab: React.FC<AdminStockInTabProps> = ({
 
       {showQuickProduct && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <form onSubmit={handleQuickCreateProduct} className="bg-bg-surface border border-border-subtle rounded-2xl p-6 w-full max-w-md space-y-4">
+          <form onSubmit={handleQuickCreateProduct} className="bg-bg-secondary border border-border rounded-2xl p-6 w-full max-w-md space-y-4">
             <h3 className="text-lg font-bold text-text-primary">Quick Create New Product</h3>
             <p className="text-xs text-text-secondary">
               Create a new product from this supplier bill. You can add 5 photos &amp; sizes later in Catalog.
@@ -430,12 +430,12 @@ export const AdminStockInTab: React.FC<AdminStockInTabProps> = ({
               placeholder="Product Title (e.g. Surat Kanjivaram Silk Saree)"
               value={quickProd.name}
               onChange={(e) => setQuickProd({ ...quickProd, name: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-bg-primary border border-border-subtle text-sm text-text-primary"
+              className="w-full px-3 py-2 rounded-xl bg-bg-primary border border-border text-sm text-text-primary"
             />
             <select
               value={quickProd.category}
               onChange={(e) => setQuickProd({ ...quickProd, category: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-bg-primary border border-border-subtle text-sm text-text-primary"
+              className="w-full px-3 py-2 rounded-xl bg-bg-primary border border-border text-sm text-text-primary"
             >
               <option value="women">Women</option>
               <option value="men">Men</option>
@@ -447,7 +447,7 @@ export const AdminStockInTab: React.FC<AdminStockInTabProps> = ({
                 placeholder="Purchase Price (₹)"
                 value={quickProd.purchase_price}
                 onChange={(e) => setQuickProd({ ...quickProd, purchase_price: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl bg-bg-primary border border-border-subtle text-sm text-text-primary"
+                className="w-full px-3 py-2 rounded-xl bg-bg-primary border border-border text-sm text-text-primary"
               />
               <input
                 required
@@ -455,14 +455,14 @@ export const AdminStockInTab: React.FC<AdminStockInTabProps> = ({
                 placeholder="Selling Price (₹)"
                 value={quickProd.new_price}
                 onChange={(e) => setQuickProd({ ...quickProd, new_price: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl bg-bg-primary border border-border-subtle text-sm text-text-primary"
+                className="w-full px-3 py-2 rounded-xl bg-bg-primary border border-border text-sm text-text-primary"
               />
             </div>
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setShowQuickProduct(false)} className="px-4 py-2 rounded-xl border border-border-subtle text-xs font-semibold text-text-secondary">
+              <button type="button" onClick={() => setShowQuickProduct(false)} className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary">
                 Cancel
               </button>
-              <button type="submit" disabled={creatingProd} className="px-4 py-2 rounded-xl bg-accent-primary text-white text-xs font-bold">
+              <button type="submit" disabled={creatingProd} className="px-4 py-2 rounded-xl bg-black text-white dark:bg-white dark:text-black text-xs font-bold">
                 {creatingProd ? "Creating..." : "Create & Add to Entry"}
               </button>
             </div>

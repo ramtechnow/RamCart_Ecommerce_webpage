@@ -58,9 +58,9 @@ const StaffLogin: React.FC = () => {
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-12 bg-bg-primary">
-      <div className="w-full max-w-md bg-bg-surface border border-border-subtle rounded-2xl shadow-xl p-8">
+      <div className="w-full max-w-md bg-bg-secondary border border-border rounded-2xl shadow-xl p-8">
         <div className="flex flex-col items-center text-center mb-8">
-          <div className="w-14 h-14 rounded-2xl bg-accent-primary/10 text-accent-primary flex items-center justify-center mb-4">
+          <div className="w-14 h-14 rounded-2xl bg-bg-tertiary text-text-primary flex items-center justify-center mb-4">
             <ShieldCheck className="w-7 h-7" />
           </div>
           <h1 className="text-2xl font-bold text-text-primary">RamCart Staff Portal</h1>
@@ -88,7 +88,7 @@ const StaffLogin: React.FC = () => {
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="e.g. purchase_ravi"
                 autoComplete="username"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-bg-primary border border-border-subtle text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent-primary/40"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-bg-primary border border-border text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-black/30 dark:focus:ring-white/30"
               />
             </div>
           </div>
@@ -105,7 +105,7 @@ const StaffLogin: React.FC = () => {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your staff password"
                 autoComplete="current-password"
-                className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-bg-primary border border-border-subtle text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent-primary/40"
+                className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-bg-primary border border-border text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-black/30 dark:focus:ring-white/30"
               />
               <button
                 type="button"
@@ -120,17 +120,17 @@ const StaffLogin: React.FC = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 rounded-xl bg-accent-primary text-white font-semibold text-sm hover:opacity-95 transition flex items-center justify-center gap-2 disabled:opacity-60"
+            className="w-full py-3 rounded-xl bg-black text-white dark:bg-white dark:text-black font-semibold text-sm hover:opacity-95 transition flex items-center justify-center gap-2 disabled:opacity-60"
           >
             {loading ? "Signing in..." : "Sign In to Staff Console"}
             {!loading && <ArrowRight className="w-4 h-4" />}
           </button>
         </form>
 
-        <div className="mt-6 pt-5 border-t border-border-subtle text-center">
+        <div className="mt-6 pt-5 border-t border-border text-center">
           <p className="text-xs text-text-secondary">
             Are you a customer?{" "}
-            <Link to="/login" className="text-accent-primary font-semibold hover:underline">
+            <Link to="/login" className="text-text-primary font-semibold hover:underline">
               Customer Login
             </Link>
           </p>

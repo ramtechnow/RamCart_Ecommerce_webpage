@@ -157,7 +157,7 @@ export const AdminStaffTab: React.FC<AdminStaffTabProps> = ({ userRole, showToas
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-text-primary flex items-center gap-2">
-            <Users className="w-5 h-5 text-accent-primary" /> Staff, Attendance &amp; Payroll (HR)
+            <Users className="w-5 h-5 text-text-primary" /> Staff, Attendance &amp; Payroll (HR)
           </h2>
           <p className="text-xs text-text-secondary mt-0.5">
             Create role-based employee logins (/staff-login), track daily attendance, and auto-calculate monthly payroll.
@@ -167,7 +167,7 @@ export const AdminStaffTab: React.FC<AdminStaffTabProps> = ({ userRole, showToas
           <button
             onClick={() => setSubTab("accounts")}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 ${
-              subTab === "accounts" ? "bg-accent-primary text-white" : "bg-bg-surface text-text-secondary border border-border-subtle"
+              subTab === "accounts" ? "bg-black text-white dark:bg-white dark:text-black" : "bg-bg-secondary text-text-secondary border border-border"
             }`}
           >
             <Shield className="w-3.5 h-3.5" /> Accounts
@@ -175,7 +175,7 @@ export const AdminStaffTab: React.FC<AdminStaffTabProps> = ({ userRole, showToas
           <button
             onClick={() => setSubTab("attendance")}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 ${
-              subTab === "attendance" ? "bg-accent-primary text-white" : "bg-bg-surface text-text-secondary border border-border-subtle"
+              subTab === "attendance" ? "bg-black text-white dark:bg-white dark:text-black" : "bg-bg-secondary text-text-secondary border border-border"
             }`}
           >
             <Calendar className="w-3.5 h-3.5" /> Attendance
@@ -183,7 +183,7 @@ export const AdminStaffTab: React.FC<AdminStaffTabProps> = ({ userRole, showToas
           <button
             onClick={() => setSubTab("payroll")}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 ${
-              subTab === "payroll" ? "bg-accent-primary text-white" : "bg-bg-surface text-text-secondary border border-border-subtle"
+              subTab === "payroll" ? "bg-black text-white dark:bg-white dark:text-black" : "bg-bg-secondary text-text-secondary border border-border"
             }`}
           >
             <Wallet className="w-3.5 h-3.5" /> Payroll
@@ -192,33 +192,33 @@ export const AdminStaffTab: React.FC<AdminStaffTabProps> = ({ userRole, showToas
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-accent-primary" /></div>
+        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-text-primary" /></div>
       ) : subTab === "accounts" ? (
         <div className="space-y-4">
           <div className="flex justify-end">
             <button
               onClick={() => setShowCreate(!showCreate)}
-              className="px-4 py-2 rounded-xl bg-accent-primary text-white text-xs font-bold flex items-center gap-1.5"
+              className="px-4 py-2 rounded-xl bg-black text-white dark:bg-white dark:text-black text-xs font-bold flex items-center gap-1.5"
             >
               <UserPlus className="w-4 h-4" /> Create Staff Login
             </button>
           </div>
 
           {showCreate && (
-            <form onSubmit={handleCreateStaff} className="bg-bg-surface border border-border-subtle rounded-2xl p-5 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <form onSubmit={handleCreateStaff} className="bg-bg-secondary border border-border rounded-2xl p-5 grid grid-cols-1 md:grid-cols-3 gap-4">
               <input
                 required
                 placeholder="Full Name (e.g. Ravi Kumar)"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="px-3 py-2 rounded-xl bg-bg-primary border border-border-subtle text-sm text-text-primary"
+                className="px-3 py-2 rounded-xl bg-bg-primary border border-border text-sm text-text-primary"
               />
               <input
                 required
                 placeholder="Username (e.g. purchase_ravi)"
                 value={form.username}
                 onChange={(e) => setForm({ ...form, username: e.target.value })}
-                className="px-3 py-2 rounded-xl bg-bg-primary border border-border-subtle text-sm text-text-primary"
+                className="px-3 py-2 rounded-xl bg-bg-primary border border-border text-sm text-text-primary"
               />
               <input
                 required
@@ -226,12 +226,12 @@ export const AdminStaffTab: React.FC<AdminStaffTabProps> = ({ userRole, showToas
                 placeholder="Initial Password (min 6 chars)"
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
-                className="px-3 py-2 rounded-xl bg-bg-primary border border-border-subtle text-sm text-text-primary"
+                className="px-3 py-2 rounded-xl bg-bg-primary border border-border text-sm text-text-primary"
               />
               <select
                 value={form.role}
                 onChange={(e) => setForm({ ...form, role: e.target.value })}
-                className="px-3 py-2 rounded-xl bg-bg-primary border border-border-subtle text-sm text-text-primary"
+                className="px-3 py-2 rounded-xl bg-bg-primary border border-border text-sm text-text-primary"
               >
                 {isSuperAdmin && <option value="admin">Super Admin</option>}
                 <option value="sales_manager">Sales Manager</option>
@@ -243,30 +243,30 @@ export const AdminStaffTab: React.FC<AdminStaffTabProps> = ({ userRole, showToas
                 placeholder="Phone (optional)"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                className="px-3 py-2 rounded-xl bg-bg-primary border border-border-subtle text-sm text-text-primary"
+                className="px-3 py-2 rounded-xl bg-bg-primary border border-border text-sm text-text-primary"
               />
               <input
                 type="number"
                 placeholder="Monthly Salary (₹)"
                 value={form.salary}
                 onChange={(e) => setForm({ ...form, salary: e.target.value })}
-                className="px-3 py-2 rounded-xl bg-bg-primary border border-border-subtle text-sm text-text-primary"
+                className="px-3 py-2 rounded-xl bg-bg-primary border border-border text-sm text-text-primary"
               />
               <div className="md:col-span-3 flex justify-end gap-2">
-                <button type="button" onClick={() => setShowCreate(false)} className="px-4 py-2 rounded-xl border border-border-subtle text-xs font-semibold text-text-secondary">
+                <button type="button" onClick={() => setShowCreate(false)} className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary">
                   Cancel
                 </button>
-                <button type="submit" className="px-5 py-2 rounded-xl bg-accent-primary text-white text-xs font-bold">
+                <button type="submit" className="px-5 py-2 rounded-xl bg-black text-white dark:bg-white dark:text-black text-xs font-bold">
                   Create Account
                 </button>
               </div>
             </form>
           )}
 
-          <div className="bg-bg-surface border border-border-subtle rounded-2xl p-5 overflow-x-auto">
+          <div className="bg-bg-secondary border border-border rounded-2xl p-5 overflow-x-auto">
             <table className="w-full text-xs text-left">
               <thead>
-                <tr className="border-b border-border-subtle text-text-secondary">
+                <tr className="border-b border-border text-text-secondary">
                   <th className="py-2 pr-3">Staff ID</th>
                   <th className="py-2 pr-3">Name</th>
                   <th className="py-2 pr-3">Username</th>
@@ -278,12 +278,12 @@ export const AdminStaffTab: React.FC<AdminStaffTabProps> = ({ userRole, showToas
               </thead>
               <tbody>
                 {staffList.map((st) => (
-                  <tr key={st._id} className="border-b border-border-subtle/50">
-                    <td className="py-2.5 pr-3 font-bold text-accent-primary">{st.staffId}</td>
+                  <tr key={st._id} className="border-b border-border/50">
+                    <td className="py-2.5 pr-3 font-bold text-text-primary">{st.staffId}</td>
                     <td className="py-2.5 pr-3 font-semibold text-text-primary">{st.name}</td>
                     <td className="py-2.5 pr-3 font-mono">{st.username}</td>
                     <td className="py-2.5 pr-3">
-                      <span className="px-2 py-0.5 rounded-full bg-accent-primary/10 text-accent-primary font-bold">
+                      <span className="px-2 py-0.5 rounded-full bg-bg-tertiary text-text-primary font-bold">
                         {ROLE_LABELS[st.role] || st.role}
                       </span>
                     </td>
@@ -318,20 +318,20 @@ export const AdminStaffTab: React.FC<AdminStaffTabProps> = ({ userRole, showToas
           </div>
         </div>
       ) : subTab === "attendance" ? (
-        <div className="bg-bg-surface border border-border-subtle rounded-2xl p-5 space-y-4">
+        <div className="bg-bg-secondary border border-border rounded-2xl p-5 space-y-4">
           <div className="flex items-center justify-between">
             <span className="text-sm font-bold text-text-primary">Daily Attendance</span>
             <input
               type="date"
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
-              className="px-3 py-1.5 rounded-xl bg-bg-primary border border-border-subtle text-xs text-text-primary"
+              className="px-3 py-1.5 rounded-xl bg-bg-primary border border-border text-xs text-text-primary"
             />
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
               <thead>
-                <tr className="border-b border-border-subtle text-text-secondary">
+                <tr className="border-b border-border text-text-secondary">
                   <th className="py-2 pr-3">Staff</th>
                   <th className="py-2 pr-3">Role</th>
                   <th className="py-2 pr-3">Status on {selectedDate}</th>
@@ -342,7 +342,7 @@ export const AdminStaffTab: React.FC<AdminStaffTabProps> = ({ userRole, showToas
                 {staffList.filter((s) => s.isActive).map((st) => {
                   const rec = records.find((r) => String(r.staffId) === String(st._id) && r.date === selectedDate);
                   return (
-                    <tr key={st._id} className="border-b border-border-subtle/50">
+                    <tr key={st._id} className="border-b border-border/50">
                       <td className="py-2.5 pr-3 font-semibold text-text-primary">
                         {st.name} <span className="text-text-secondary">({st.staffId})</span>
                       </td>
@@ -355,8 +355,8 @@ export const AdminStaffTab: React.FC<AdminStaffTabProps> = ({ userRole, showToas
                             onClick={() => handleMarkAttendance(st._id, statusKey)}
                             className={`px-2.5 py-1 rounded-lg text-[11px] font-bold capitalize border ${
                               rec?.status === statusKey
-                                ? "bg-accent-primary text-white border-accent-primary"
-                                : "bg-bg-primary text-text-secondary border-border-subtle"
+                                ? "bg-black text-white dark:bg-white dark:text-black border-black dark:border-white"
+                                : "bg-bg-primary text-text-secondary border-border"
                             }`}
                           >
                             {statusKey.replace("_", " ")}
@@ -371,20 +371,20 @@ export const AdminStaffTab: React.FC<AdminStaffTabProps> = ({ userRole, showToas
           </div>
         </div>
       ) : (
-        <div className="bg-bg-surface border border-border-subtle rounded-2xl p-5 space-y-4">
+        <div className="bg-bg-secondary border border-border rounded-2xl p-5 space-y-4">
           <div className="flex items-center justify-between">
             <span className="text-sm font-bold text-text-primary">Monthly Payroll Calculator</span>
             <input
               type="month"
               value={selectedMonth}
               onChange={(e) => setSelectedMonth(e.target.value)}
-              className="px-3 py-1.5 rounded-xl bg-bg-primary border border-border-subtle text-xs text-text-primary"
+              className="px-3 py-1.5 rounded-xl bg-bg-primary border border-border text-xs text-text-primary"
             />
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
               <thead>
-                <tr className="border-b border-border-subtle text-text-secondary">
+                <tr className="border-b border-border text-text-secondary">
                   <th className="py-2 pr-3">Staff</th>
                   <th className="py-2 pr-3">Base Salary</th>
                   <th className="py-2 pr-3">Present</th>
@@ -395,7 +395,7 @@ export const AdminStaffTab: React.FC<AdminStaffTabProps> = ({ userRole, showToas
               </thead>
               <tbody>
                 {payroll.map((p) => (
-                  <tr key={p.staffObjectId} className="border-b border-border-subtle/50">
+                  <tr key={p.staffObjectId} className="border-b border-border/50">
                     <td className="py-2.5 pr-3 font-semibold text-text-primary">
                       {p.name} <span className="text-text-secondary">({p.staffId})</span>
                     </td>
@@ -403,7 +403,7 @@ export const AdminStaffTab: React.FC<AdminStaffTabProps> = ({ userRole, showToas
                     <td className="py-2.5 pr-3 text-green-600 font-bold">{p.present}d</td>
                     <td className="py-2.5 pr-3">{p.halfDay}d</td>
                     <td className="py-2.5 pr-3 text-red-500">{p.absent + p.leave}d</td>
-                    <td className="py-2.5 font-black text-accent-primary">₹{Number(p.earnedSalary).toLocaleString("en-IN")}</td>
+                    <td className="py-2.5 font-black text-text-primary">₹{Number(p.earnedSalary).toLocaleString("en-IN")}</td>
                   </tr>
                 ))}
               </tbody>
